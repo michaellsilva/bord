@@ -13,7 +13,9 @@ sozinho. O GitHub também: depois de conectar a conta, as issues e os pull
 requests abertos aparecem no painel e são sincronizados a cada 5 minutos
 enquanto ele está aberto. O Gmail funciona do mesmo jeito: as caixas de entrada
 das contas conectadas aparecem reunidas, com as não lidas primeiro, e cada
-conversa abre no Gmail.
+conversa abre no Gmail. O Início mostra os números do momento e a
+busca (botão na navegação ou `Ctrl+K`) procura em quadros, issues e e-mails de
+uma vez.
 
 | Rota              | O que é                                                    |
 | ----------------- | ---------------------------------------------------------- |
@@ -29,6 +31,7 @@ conversa abre no Gmail.
 | `/api/v1/github`  | Issues guardadas (`/issues`) e sincronização (`/sync`)     |
 | `/api/v1/gmail`   | Conversas guardadas (`/threads`) e sincronização (`/sync`) |
 | `/api/v1/summary` | Os números do Início: issues, e-mails não lidos e quadros  |
+| `/api/v1/search`  | Busca em quadros, issues e e-mails (`?q=`)                 |
 
 ## Requisitos
 

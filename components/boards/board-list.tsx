@@ -106,7 +106,7 @@ export default function BoardList() {
           Nenhum quadro ainda. Crie o primeiro para começar a desenhar.
         </p>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {boards.map((board) => (
             <BoardCard
               key={board.id}

@@ -31,7 +31,7 @@ Como referência, montar a base do projeto (status, testes e CI local) foi um M.
 | M2    | Quadros no estilo do Miro                 | #3–#6   | M, M, M, P | Feito (D1: Excalidraw)                       |
 | M3    | GitHub: suas issues                       | #7–#10  | M, P, M, M | Feito; falta colar o seu token               |
 | M4    | Gmail: suas caixas de entrada             | #11–#14 | P, G, G, M | Feito; falta você criar as credenciais (#11) |
-| M5    | Tudo em um só lugar: resumo e busca       | #15–#16 | M, M       | Decisão D3                                   |
+| M5    | Tudo em um só lugar: resumo e busca       | #15–#16 | M, M       | Feito; D3 continua em aberto                 |
 | M6    | Fora do localhost: login, backup e deploy | —       | A estimar  | Decidir quando publicar                      |
 
 São 16 issues até o M5: 4 pequenas, 10 médias e 2 grandes.
@@ -333,11 +333,15 @@ se o link de cada conversa abre no Gmail na conta certa (o endereço usado é
 
 - **Tamanho:** M
 - **Depende de:** #6, #10, #14
-- **Situação:** A fazer
+- **Situação:** Feito
 
-- [ ] Atalho Ctrl+K
-- [ ] Busca em quadros (nome), issues (título e repositório) e e-mails (assunto
+- [x] Atalho Ctrl+K
+- [x] Busca em quadros (nome), issues (título e repositório) e e-mails (assunto
       e remetente)
+
+A busca compara o texto como foi digitado, sem diferenciar maiúsculas. Fica para
+depois: ignorar acentos ("reuniao" achar "Reunião"), com a extensão `unaccent`
+do Postgres.
 
 ## M6. Fora do localhost
 

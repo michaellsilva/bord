@@ -6,6 +6,7 @@ import github, {
   type GitHubIssue,
   type GitHubIssueFilter,
 } from "@/infra/github";
+import { containsPattern } from "@/infra/sql";
 import validator from "@/infra/validator";
 import connection, { type Connection } from "@/models/connection";
 import { toPublicError, type GitHubCredentials } from "@/models/github-account";
@@ -129,10 +130,7 @@ async function findAll(input: unknown = {}): Promise<GitHubIssueList> {
     addCondition("issues.repository = ?", filters.repository);
   }
   if (filters.q) {
-    addCondition(
-      "issues.title ILIKE ?",
-      `%${filters.q.replace(/[\\%_]/g, "\\$&")}%`,
-    );
+    addCondition("issues.title ILIKE ?", containsPattern(filters.q));
   }
   values.push(filters.limit);
 

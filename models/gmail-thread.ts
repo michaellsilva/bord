@@ -7,6 +7,7 @@ import {
   decodeHtmlEntities,
   parseSender,
 } from "@/infra/mail-headers";
+import { containsPattern } from "@/infra/sql";
 import validator from "@/infra/validator";
 import connection, { type Connection } from "@/models/connection";
 import googleAccount from "@/models/google-account";
@@ -102,7 +103,7 @@ async function findAll(input: unknown = {}): Promise<GmailThreadList> {
   if (filters.q) {
     addCondition(
       "(threads.subject ILIKE ? OR threads.sender_name ILIKE ? OR threads.sender_email ILIKE ? OR threads.snippet ILIKE ?)",
-      `%${filters.q.replace(/[\\%_]/g, "\\$&")}%`,
+      containsPattern(filters.q),
     );
   }
   values.push(filters.limit);
@@ -418,8 +419,13 @@ function toItem(row: ThreadRow): GmailThreadItem {
   return {
     ...row,
     last_message_at: row.last_message_at.toISOString(),
-    url: `https://mail.google.com/mail/?authuser=${encodeURIComponent(row.account_name)}#inbox/${encodeURIComponent(row.thread_id)}`,
+    url: buildThreadUrl(row.account_name, row.thread_id),
   };
+}
+
+/** Endereço que abre a conversa no Gmail, já na conta certa. */
+export function buildThreadUrl(accountName: string, threadId: string): string {
+  return `https://mail.google.com/mail/?authuser=${encodeURIComponent(accountName)}#inbox/${encodeURIComponent(threadId)}`;
 }
 
 const gmailThread = { findAll, syncAll };

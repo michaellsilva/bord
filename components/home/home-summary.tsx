@@ -37,7 +37,7 @@ export default function HomeSummary() {
   }
 
   return (
-    <ul className="grid gap-4 sm:grid-cols-3" aria-busy={!data}>
+    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3" aria-busy={!data}>
       <li>
         <Tile
           label="Issues atribuídas a você"

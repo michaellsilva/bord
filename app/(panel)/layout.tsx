@@ -12,7 +12,12 @@ export default function PanelLayout({ children }: LayoutProps<"/">) {
 
       <PanelNav />
 
-      <main id="conteudo" className="min-h-0 min-w-0 flex-1 overflow-y-auto">
+      {/* `relative`: os textos só para leitor de tela (posição absoluta) rolam
+          junto com o conteúdo, em vez de esticar a página por fora. */}
+      <main
+        id="conteudo"
+        className="relative min-h-0 min-w-0 flex-1 overflow-y-auto"
+      >
         {children}
       </main>
     </div>

@@ -1,5 +1,6 @@
 import { Activity, House, Plug } from "lucide-react";
 import Link from "next/link";
+import GlobalSearch from "@/components/search/global-search";
 import { MODULES } from "@/modules/registry";
 import NavLink from "./nav-link";
 
@@ -19,6 +20,8 @@ export default function PanelNav() {
       >
         bord
       </Link>
+
+      <GlobalSearch />
 
       <nav
         aria-label="Principal"

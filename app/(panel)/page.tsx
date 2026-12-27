@@ -36,7 +36,7 @@ export default function HomePage() {
           <h2 id="modules-heading" className="sr-only">
             Módulos
           </h2>
-          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {MODULES.map((bordModule) => (
               <li key={bordModule.id}>
                 <ModuleCard bordModule={bordModule}>
