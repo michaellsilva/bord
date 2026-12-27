@@ -286,13 +286,16 @@ verificação e a expiração de 7 dias, mas só aceita a conta dona do projeto.
 
 - **Tamanho:** G
 - **Depende de:** #12
-- **Situação:** A fazer
+- **Situação:** Feito (falta a sincronização automática, que vem na #14)
 
-- [ ] Conversas da caixa de entrada de cada conta: remetente, assunto, trecho,
+- [x] Conversas da caixa de entrada de cada conta: remetente, assunto, trecho,
       data e se foi lida
-- [ ] Cópia local, para o painel abrir rápido
-- [ ] Sincronização manual e automática, respeitando as cotas da API
-- [ ] Testes de integração contra um serviço local que responde como a API do
+- [x] Cópia local, para o painel abrir rápido
+- [x] Sincronização manual (`POST /api/v1/gmail/sync`), respeitando as cotas da
+      API: só as 50 conversas mais recentes de cada conta, baixando de novo
+      apenas as que mudaram, cinco por vez
+- [ ] Sincronização automática: é a página do Gmail que dispara, chega com a #14
+- [x] Testes de integração contra um serviço local que responde como a API do
       Gmail
 
 ### #14 Página e cartão do Gmail

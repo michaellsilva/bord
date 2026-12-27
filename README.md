@@ -13,18 +13,19 @@ sozinho. O GitHub também: depois de conectar a conta, as issues e os pull
 requests abertos aparecem no painel e são sincronizados a cada 5 minutos
 enquanto ele está aberto. O Gmail ainda está em construção.
 
-| Rota             | O que é                                                |
-| ---------------- | ------------------------------------------------------ |
-| `/`              | Início do painel, com um cartão por módulo             |
-| `/boards`        | Lista de quadros                                       |
-| `/boards/[id]`   | Um quadro, com salvamento automático                   |
-| `/github`        | Issues e pull requests abertos que envolvem você       |
-| `/gmail`         | Caixas de entrada do Gmail (em construção)             |
-| `/connections`   | Contas conectadas (GitHub e Google)                    |
-| `/status`        | Página de status, atualizada a cada 2 segundos         |
-| `/api/v1/status` | Endpoint que informa a situação do banco de dados      |
-| `/api/v1/boards` | API dos quadros e das imagens deles                    |
-| `/api/v1/github` | Issues guardadas (`/issues`) e sincronização (`/sync`) |
+| Rota             | O que é                                                    |
+| ---------------- | ---------------------------------------------------------- |
+| `/`              | Início do painel, com um cartão por módulo                 |
+| `/boards`        | Lista de quadros                                           |
+| `/boards/[id]`   | Um quadro, com salvamento automático                       |
+| `/github`        | Issues e pull requests abertos que envolvem você           |
+| `/gmail`         | Caixas de entrada do Gmail (em construção)                 |
+| `/connections`   | Contas conectadas (GitHub e Google)                        |
+| `/status`        | Página de status, atualizada a cada 2 segundos             |
+| `/api/v1/status` | Endpoint que informa a situação do banco de dados          |
+| `/api/v1/boards` | API dos quadros e das imagens deles                        |
+| `/api/v1/github` | Issues guardadas (`/issues`) e sincronização (`/sync`)     |
+| `/api/v1/gmail`  | Conversas guardadas (`/threads`) e sincronização (`/sync`) |
 
 ## Requisitos
 
@@ -123,8 +124,9 @@ Se a `BORD_SECRET_KEY` for perdida, basta conectar as contas de novo.
 
 ## Onde ficam os dados
 
-- **Banco:** no volume Docker `bord_database-data` (quadros e os índices das
-  imagens). `npm run services:down` remove os containers, mas mantém o volume.
+- **Banco:** no volume Docker `bord_database-data` (quadros, índices das
+  imagens, contas conectadas e as cópias das issues e dos e-mails; dos e-mails
+  fica só remetente, assunto e trecho, nunca o corpo). `npm run services:down` remove os containers, mas mantém o volume.
 - **Imagens dos quadros:** na pasta `storage/`, na raiz do projeto. Para usar
   outro lugar, defina `BORD_STORAGE_DIR` no `.env.local`.
 
