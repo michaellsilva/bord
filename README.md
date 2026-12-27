@@ -117,6 +117,9 @@ Se a `BORD_SECRET_KEY` for perdida, basta conectar as contas de novo.
 
 - **GitHub:** cole um token de acesso pessoal em Conexões. O passo a passo está
   em [docs/github-token.md](docs/github-token.md).
+- **Google (Gmail):** crie um cliente OAuth no Google Cloud e coloque o ID e o
+  segredo no `.env.local`, seguindo
+  [docs/google-credentials.md](docs/google-credentials.md).
 
 ## Onde ficam os dados
 

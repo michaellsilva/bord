@@ -24,15 +24,15 @@ Como referência, montar a base do projeto (status, testes e CI local) foi um M.
 
 ## Resumo
 
-| Marco | Entrega                                   | Issues  | Tamanhos   | Precisa de você                 |
-| ----- | ----------------------------------------- | ------- | ---------- | ------------------------------- |
-| M0    | Fundação: status, testes, CI local        | —       | —          | Feito                           |
-| M1    | Base do painel: migrations e navegação    | #1, #2  | P, M       | Feito                           |
-| M2    | Quadros no estilo do Miro                 | #3–#6   | M, M, M, P | Feito (D1: Excalidraw)          |
-| M3    | GitHub: suas issues                       | #7–#10  | M, P, M, M | Feito; falta colar o seu token  |
-| M4    | Gmail: suas caixas de entrada             | #11–#14 | P, G, G, M | Decisão D2 e credenciais Google |
-| M5    | Tudo em um só lugar: resumo e busca       | #15–#16 | M, M       | Decisão D3                      |
-| M6    | Fora do localhost: login, backup e deploy | —       | A estimar  | Decidir quando publicar         |
+| Marco | Entrega                                   | Issues  | Tamanhos   | Precisa de você                |
+| ----- | ----------------------------------------- | ------- | ---------- | ------------------------------ |
+| M0    | Fundação: status, testes, CI local        | —       | —          | Feito                          |
+| M1    | Base do painel: migrations e navegação    | #1, #2  | P, M       | Feito                          |
+| M2    | Quadros no estilo do Miro                 | #3–#6   | M, M, M, P | Feito (D1: Excalidraw)         |
+| M3    | GitHub: suas issues                       | #7–#10  | M, P, M, M | Feito; falta colar o seu token |
+| M4    | Gmail: suas caixas de entrada             | #11–#14 | P, G, G, M | Credenciais do Google (#11)    |
+| M5    | Tudo em um só lugar: resumo e busca       | #15–#16 | M, M       | Decisão D3                     |
+| M6    | Fora do localhost: login, backup e deploy | —       | A estimar  | Decidir quando publicar        |
 
 São 16 issues até o M5: 4 pequenas, 10 médias e 2 grandes.
 
@@ -83,6 +83,10 @@ expira a cada 7 dias; é preciso publicá-lo como "Em produção" (para uso pess
 não é exigida a verificação do Google). Fontes:
 [público do app](https://support.google.com/cloud/answer/15549945) e
 [escopos restritos](https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification).
+
+**Situação: adotada a API do Gmail com OAuth**, só leitura (`gmail.readonly`),
+seguindo a recomendação acima, sem a sua confirmação. Se preferir IMAP, as
+issues #12 e #13 teriam de ser refeitas; a página (#14) seria reaproveitada.
 
 ### D3. O que mais entra
 
@@ -253,13 +257,18 @@ issues abaixo consideram a API do Gmail com OAuth.
 
 - **Tamanho:** P
 - **Depende de:** D2
-- **Precisa de você:** feito por você no Google Cloud, com um passo a passo
-- **Situação:** A fazer
+- **Precisa de você:** feito por você no Google Cloud, seguindo
+  [google-credentials.md](google-credentials.md)
+- **Situação:** Guia pronto; falta você executar
 
 - [ ] Projeto no Google Cloud com a API do Gmail ativada
 - [ ] Tela de consentimento e cliente OAuth do tipo "Web"
-- [ ] App publicado como "Em produção", para a autorização não expirar em 7 dias
+- [ ] Público do app: "Personal" (uma conta só) ou "External" publicado como
+      "In production" (várias contas), para a autorização não expirar em 7 dias
 - [ ] ID e segredo do cliente em `.env.local`
+
+O modo "Personal" não existia quando este roteiro foi escrito: ele dispensa a
+verificação e a expiração de 7 dias, mas só aceita a conta dona do projeto.
 
 ### #12 Conectar contas do Gmail
 
