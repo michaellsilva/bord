@@ -19,7 +19,7 @@
     "lint": "npm run lint:prettier:check && npm run lint:eslint:check",
     "lint:prettier:check": "prettier --check .",
     "lint:prettier:fix": "prettier --write .",
-    "lint:eslint:check": "eslint . --max-warnings 0",
+    "lint:eslint:check": "next typegen && eslint . --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",
     "ci": "npm run lint && npm run typecheck && npm test",
     "prepare": "husky",
@@ -44,6 +44,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
@@ -58,6 +59,7 @@
     "prettier": "^3.10.3",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
+    "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.2"
   }
 }

@@ -13,7 +13,12 @@ const NAMED_ENTITIES: Record<string, string> = {
 export function decodeHtmlEntities(text: string): string {
   return text.replace(
     /&(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));/gi,
-    (entity, decimal, hex, name) => {
+    (
+      entity,
+      decimal: string | undefined,
+      hex: string | undefined,
+      name: string,
+    ) => {
       if (decimal) return codePointToText(Number(decimal), entity);
       if (hex) return codePointToText(Number.parseInt(hex, 16), entity);
       return NAMED_ENTITIES[name.toLowerCase()] ?? entity;

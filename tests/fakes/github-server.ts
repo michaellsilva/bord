@@ -1,4 +1,9 @@
-import { createServer, type IncomingMessage, type Server } from "node:http";
+import {
+  createServer,
+  type IncomingMessage,
+  type Server,
+  type ServerResponse,
+} from "node:http";
 
 /**
  * Serviço local que responde como a API REST do GitHub, só no que o bord usa:
@@ -62,7 +67,7 @@ export async function startGitHubServer(
   let state: FakeGitHubState = { tokens: {} };
   let requests: FakeGitHubRequest[] = [];
 
-  const server: Server = createServer(async (request, response) => {
+  async function handle(request: IncomingMessage, response: ServerResponse) {
     const url = new URL(request.url ?? "/", `http://${host}:${port}`);
     const send = (
       status: number,
@@ -172,6 +177,10 @@ export async function startGitHubServer(
     }
 
     return send(404, { message: "Not Found" });
+  }
+
+  const server: Server = createServer((request, response) => {
+    void handle(request, response);
   });
 
   await new Promise<void>((resolve, reject) => {

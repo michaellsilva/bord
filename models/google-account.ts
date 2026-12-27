@@ -158,9 +158,9 @@ function readPendingAuthorization(
   if (!cookie) return null;
 
   try {
-    const pending: PendingAuthorization = JSON.parse(
+    const pending = JSON.parse(
       encryption.decrypt(cookie, COOKIE_CONTEXT),
-    );
+    ) as PendingAuthorization;
     const age = Date.now() - pending.createdAt;
 
     return age >= 0 && age <= AUTHORIZATION_MAX_AGE_SECONDS * 1000

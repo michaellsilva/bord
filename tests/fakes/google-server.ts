@@ -1,5 +1,10 @@
 import { createHash } from "node:crypto";
-import { createServer, type IncomingMessage, type Server } from "node:http";
+import {
+  createServer,
+  type IncomingMessage,
+  type Server,
+  type ServerResponse,
+} from "node:http";
 
 /**
  * Serviço local que responde como o Google, só no que o bord usa: o fluxo
@@ -96,7 +101,7 @@ export async function startGoogleServer(
     return token;
   }
 
-  const server: Server = createServer(async (request, response) => {
+  async function handle(request: IncomingMessage, response: ServerResponse) {
     const url = new URL(request.url ?? "/", `http://${host}:${port}`);
     const method = request.method ?? "";
     const send = (
@@ -389,6 +394,10 @@ export async function startGoogleServer(
     }
 
     return send(404, { error: "not_found" });
+  }
+
+  const server: Server = createServer((request, response) => {
+    void handle(request, response);
   });
 
   await new Promise<void>((resolve, reject) => {

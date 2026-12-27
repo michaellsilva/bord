@@ -152,7 +152,7 @@ async function getAuthenticatedUser(
   token: string,
 ): Promise<{ user: GitHubUser; tokenInfo: GitHubTokenInfo }> {
   const response = await request(token, `${getApiUrl()}/user`);
-  const user: GitHubUser = await response.json();
+  const user = (await response.json()) as GitHubUser;
 
   const scopes = response.headers.get("x-oauth-scopes");
   const expiration = response.headers.get(
