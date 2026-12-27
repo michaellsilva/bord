@@ -27,4 +27,7 @@ export const SERVER_ENVIRONMENT: Record<string, string> = {
   BORD_DIST_DIR: DIST_DIR,
   DATABASE_URL,
   BORD_STORAGE_DIR: STORAGE_DIR,
+  // Chave fixa, só dos testes: 32 bytes em base64.
+  BORD_SECRET_KEY: Buffer.alloc(32, "bord-test-key").toString("base64"),
+  BORD_ALLOWED_HOSTS: "",
 };

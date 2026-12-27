@@ -186,16 +186,16 @@ As issues do seu usuário, sem abrir o GitHub.
 
 - **Tamanho:** M
 - **Depende de:** #1
-- **Situação:** A fazer
+- **Situação:** Feito
 
 Lugar seguro para guardar o token do GitHub e, depois, as autorizações do
 Google.
 
-- [ ] Tabela `connections`, com as credenciais criptografadas (AES-256-GCM)
-- [ ] Chave de criptografia em `.env.local`, fora do Git
-- [ ] Página "Conexões" para conectar e desconectar contas
-- [ ] O token nunca volta para o navegador nem aparece em log
-- [ ] Servidor de desenvolvimento acessível só pela própria máquina
+- [x] Tabela `connections`, com as credenciais criptografadas (AES-256-GCM)
+- [x] Chave de criptografia em `.env.local`, fora do Git
+- [x] Página "Conexões" para conectar e desconectar contas
+- [x] O token nunca volta para o navegador nem aparece em log
+- [x] Servidor de desenvolvimento acessível só pela própria máquina
       (`127.0.0.1`), já que o painel passa a mostrar dados pessoais
 
 ### #8 Conectar o GitHub

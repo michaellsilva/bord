@@ -13,6 +13,7 @@ describe("GET panel pages", () => {
         { path: "/boards", heading: "Quadros" },
         { path: "/github", heading: "GitHub" },
         { path: "/gmail", heading: "Gmail" },
+        { path: "/connections", heading: "Conexões" },
         { path: "/status", heading: "Status" },
       ])("$path renders the $heading heading", async ({ path, heading }) => {
         const response = await fetch(`${orchestrator.webServerUrl}${path}`);

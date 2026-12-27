@@ -69,6 +69,15 @@ Use `app/api/v1/status/route.ts` e `app/api/v1/boards/` como referência.
   só o índice. O tipo do arquivo é decidido pelo conteúdo, nunca pelo que o
   cliente declara.
 
+## Segurança
+
+- O bord não tem login e só atende a própria máquina: o servidor escuta em
+  `127.0.0.1` e o `proxy.ts` (`infra/request-guard.ts`) barra `Host`
+  desconhecido e alterações vindas de outro site. Não afrouxe essas checagens.
+- Credencial de serviço externo só entra e sai pelo `models/connection.ts`,
+  que cifra com `infra/encryption.ts`. Ela nunca vai para uma resposta da API,
+  para o navegador ou para um log.
+
 ## Interface
 
 - Páginas do painel ficam em `app/(panel)/`. Módulo novo entra em

@@ -18,6 +18,7 @@ sozinho. GitHub e Gmail ainda estão em construção.
 | `/boards/[id]`   | Um quadro, com salvamento automático              |
 | `/github`        | Issues do GitHub (em construção)                  |
 | `/gmail`         | Caixas de entrada do Gmail (em construção)        |
+| `/connections`   | Contas conectadas (GitHub e Google)               |
 | `/status`        | Página de status, atualizada a cada 2 segundos    |
 | `/api/v1/status` | Endpoint que informa a situação do banco de dados |
 | `/api/v1/boards` | API dos quadros e das imagens deles               |
@@ -93,6 +94,22 @@ Não há pipeline remoto: os hooks do Husky fazem esse papel na sua máquina.
 
 O `pre-push` precisa do Docker rodando.
 
+## Só na sua máquina
+
+O bord guarda dados pessoais e ainda não tem login, então só atende a própria
+máquina:
+
+- `npm run dev` e `npm start` escutam apenas em `127.0.0.1`.
+- O `proxy.ts` recusa (403) o que chega com um `Host` desconhecido e as
+  alterações que não partem da própria interface. Isso impede que um site
+  aberto em outra aba leia ou altere o painel. Para liberar outro endereço,
+  liste-o em `BORD_ALLOWED_HOSTS` no `.env.local`, separado por vírgulas.
+- Os acessos das contas conectadas são cifrados com AES-256-GCM antes de ir
+  para o banco. A chave (`BORD_SECRET_KEY`) é criada no `.env.local` na
+  primeira vez que você roda `npm run dev`; o arquivo fica fora do Git.
+
+Se a `BORD_SECRET_KEY` for perdida, basta conectar as contas de novo.
+
 ## Onde ficam os dados
 
 - **Banco:** no volume Docker `bord_database-data` (quadros e os índices das
@@ -100,7 +117,9 @@ O `pre-push` precisa do Docker rodando.
 - **Imagens dos quadros:** na pasta `storage/`, na raiz do projeto. Para usar
   outro lugar, defina `BORD_STORAGE_DIR` no `.env.local`.
 
-Um backup completo precisa das duas coisas.
+- **Chave de criptografia:** no `.env.local`.
+
+Um backup completo precisa das três coisas.
 
 ## Estrutura
 

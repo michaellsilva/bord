@@ -1,7 +1,9 @@
+import { request as httpRequest } from "node:http";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { Client, type QueryResult, type QueryResultRow } from "pg";
 import type { Board } from "@/models/board";
+import type { Connection, ConnectionProvider } from "@/models/connection";
 import {
   COMPOSE_FILE,
   DATABASE_URL,
@@ -124,6 +126,64 @@ async function createBoard(input: { name?: string } = {}): Promise<Board> {
   return response.json();
 }
 
+/**
+ * Insere uma conta conectada direto no banco. As credenciais são um texto
+ * qualquer: serve para testar o que não precisa falar com o serviço externo.
+ */
+async function createConnection(
+  input: {
+    provider?: ConnectionProvider;
+    accountId?: string;
+    accountName?: string;
+  } = {},
+): Promise<Connection> {
+  const result = await query<{ id: string }>(
+    `INSERT INTO connections (provider, account_id, account_name, credentials)
+     VALUES ($1, $2, $3, 'credenciais-de-teste')
+     RETURNING id;`,
+    [
+      input.provider ?? "github",
+      input.accountId ?? "1001",
+      input.accountName ?? "octocat",
+    ],
+  );
+
+  const response = await fetch(`${WEB_SERVER_URL}/api/v1/connections`);
+  const connections: Connection[] = await response.json();
+
+  return connections.find(({ id }) => id === result.rows[0].id)!;
+}
+
+/**
+ * Requisição HTTP sem as regras do `fetch`, para mandar cabeçalhos que ele
+ * controla sozinho (`Host`, `Origin`).
+ */
+function rawRequest(input: {
+  method: string;
+  path: string;
+  headers?: Record<string, string>;
+  body?: string;
+}): Promise<{ status: number; body: string }> {
+  return new Promise((resolve, reject) => {
+    const request = httpRequest(
+      `${WEB_SERVER_URL}${input.path}`,
+      { method: input.method, headers: input.headers },
+      (response) => {
+        const chunks: Buffer[] = [];
+        response.on("data", (chunk: Buffer) => chunks.push(chunk));
+        response.on("end", () =>
+          resolve({
+            status: response.statusCode ?? 0,
+            body: Buffer.concat(chunks).toString("utf8"),
+          }),
+        );
+      },
+    );
+    request.on("error", reject);
+    request.end(input.body);
+  });
+}
+
 /** Um PNG válido de 1×1 pixel, para os testes de imagem. */
 const PNG_IMAGE = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
@@ -156,6 +216,8 @@ const orchestrator = {
   createBoard,
   uploadBoardAsset,
   PNG_IMAGE,
+  createConnection,
+  rawRequest,
 };
 
 export default orchestrator;

@@ -57,11 +57,15 @@ export class InternalServerError extends PublicError {
 }
 
 export class ServiceError extends PublicError {
-  constructor({ cause, message }: { cause?: unknown; message?: string } = {}) {
+  constructor({
+    cause,
+    message,
+    action,
+  }: { cause?: unknown; message?: string; action?: string } = {}) {
     super({
       name: "ServiceError",
       message: message ?? "Serviço indisponível no momento.",
-      action: "Verifique se o serviço está disponível.",
+      action: action ?? "Verifique se o serviço está disponível.",
       statusCode: 503,
       cause,
     });
@@ -108,6 +112,22 @@ export class NotFoundError extends PublicError {
         action ??
         "Verifique se os parâmetros enviados na consulta estão certos.",
       statusCode: 404,
+      cause,
+    });
+  }
+}
+
+export class ForbiddenError extends PublicError {
+  constructor({
+    cause,
+    message,
+    action,
+  }: { cause?: unknown; message?: string; action?: string } = {}) {
+    super({
+      name: "ForbiddenError",
+      message: message ?? "Você não tem permissão para executar esta ação.",
+      action: action ?? "Verifique se a requisição parte do próprio bord.",
+      statusCode: 403,
       cause,
     });
   }

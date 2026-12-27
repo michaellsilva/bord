@@ -1,4 +1,4 @@
-import { Activity, House } from "lucide-react";
+import { Activity, House, Plug } from "lucide-react";
 import Link from "next/link";
 import { MODULES } from "@/modules/registry";
 import NavLink from "./nav-link";
@@ -36,7 +36,11 @@ export default function PanelNav() {
           </NavLink>
         ))}
 
-        <div className="md:mt-auto">
+        <div className="flex gap-1 md:mt-auto md:flex-col">
+          <NavLink href="/connections">
+            <Plug aria-hidden="true" className={ICON_CLASS_NAME} />
+            Conexões
+          </NavLink>
           <NavLink href="/status">
             <Activity aria-hidden="true" className={ICON_CLASS_NAME} />
             Status
