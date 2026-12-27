@@ -1,64 +1,75 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { resolve } from "node:path";
+import {
+  DIST_DIR,
+  PROJECT_ROOT,
+  SERVER_ENVIRONMENT,
+  WEB_SERVER_HOST,
+  WEB_SERVER_PORT,
+  WEB_SERVER_URL,
+} from "./environment";
 import orchestrator from "./orchestrator";
 
 const NEXT_BIN = createRequire(import.meta.url).resolve("next/dist/bin/next");
-const WEB_SERVER_PORT = new URL(orchestrator.webServerUrl).port;
+const PID_FILE = resolve(PROJECT_ROOT, DIST_DIR, "web-server.pid");
 
 /**
- * Prepara o ambiente dos testes de integração: Postgres no Docker, com as
- * migrations aplicadas, e o Next rodando. O que já estava no ar é reaproveitado
- * e continua no ar depois; o que este setup subiu, ele mesmo derruba no final.
+ * Prepara um ambiente só dos testes de integração: Postgres próprio, com as
+ * migrations aplicadas do zero, e um `next dev` próprio em outra porta. Nada
+ * aqui usa o banco nem o servidor de desenvolvimento, que podem continuar
+ * abertos. No final, tudo o que subiu é derrubado.
  */
 export default async function setup() {
-  const databaseWasRunning = await orchestrator.isDatabaseRunning();
+  await stopLeftoverWebServer();
+
   await orchestrator.startDatabase();
   await orchestrator.runPendingMigrations();
 
-  const webServer = (await orchestrator.isWebServerRunning())
-    ? undefined
-    : startWebServer();
+  const webServer = startWebServer();
 
   try {
     await Promise.race([
       orchestrator.waitForAllServices(),
-      ...(webServer ? [webServer.exitedEarly] : []),
+      webServer.exitedEarly,
     ]);
   } catch (error) {
-    if (webServer) {
-      console.error(`\nSaída do "next dev":\n${webServer.output()}`);
-      await webServer.stop();
-    }
-    if (!databaseWasRunning) await orchestrator.stopDatabase();
+    console.error(`\nSaída do "next dev":\n${webServer.output()}`);
+    await webServer.stop();
+    await orchestrator.removeDatabase();
     throw error;
   }
 
   return async function teardown() {
-    await webServer?.stop();
-    // Um teste pode ter parado o banco; garante o estado em que ele foi encontrado.
-    if (databaseWasRunning) {
-      await orchestrator.startDatabase();
-    } else {
-      await orchestrator.stopDatabase();
-    }
+    await webServer.stop();
+    await orchestrator.removeDatabase();
   };
 }
 
 function startWebServer() {
   const child: ChildProcess = spawn(
     process.execPath,
-    [NEXT_BIN, "dev", "--port", WEB_SERVER_PORT],
+    [
+      NEXT_BIN,
+      "dev",
+      "--hostname",
+      WEB_SERVER_HOST,
+      "--port",
+      String(WEB_SERVER_PORT),
+    ],
     {
-      cwd: orchestrator.projectRoot,
-      // O Vitest roda com NODE_ENV=test; o `next dev` precisa de "development"
-      // para carregar o .env.development.
-      env: { ...process.env, NODE_ENV: "development" },
+      cwd: PROJECT_ROOT,
+      env: { ...process.env, ...SERVER_ENVIRONMENT },
       stdio: ["ignore", "pipe", "pipe"],
       // Grupo de processos próprio, para encerrar o Next e os filhos dele juntos.
       detached: true,
     },
   );
+
+  mkdirSync(resolve(PROJECT_ROOT, DIST_DIR), { recursive: true });
+  writeFileSync(PID_FILE, String(child.pid));
 
   const outputChunks: string[] = [];
   child.stdout?.on("data", (chunk) => outputChunks.push(String(chunk)));
@@ -79,7 +90,40 @@ function startWebServer() {
       process.kill(-child.pid, "SIGTERM");
     }
     await exited;
+    rmSync(PID_FILE, { force: true });
   }
 
   return { exitedEarly, stop, output: () => outputChunks.join("") };
+}
+
+/**
+ * Se uma execução anterior foi interrompida, o servidor dela pode ter ficado
+ * no ar ocupando a porta. O PID gravado permite encerrá-lo antes de começar.
+ */
+async function stopLeftoverWebServer(): Promise<void> {
+  let leftoverPid: number | undefined;
+  try {
+    leftoverPid = Number(readFileSync(PID_FILE, "utf8"));
+  } catch {
+    // Sem arquivo de PID: a execução anterior terminou normalmente.
+  }
+
+  if (leftoverPid) {
+    try {
+      process.kill(-leftoverPid, "SIGTERM");
+    } catch {
+      // O processo já não existe.
+    }
+    rmSync(PID_FILE, { force: true });
+  }
+
+  const deadline = Date.now() + 10_000;
+  while (await orchestrator.isWebServerRunning()) {
+    if (Date.now() > deadline) {
+      throw new Error(
+        `A porta de ${WEB_SERVER_URL} está ocupada por outro processo. Encerre-o e rode os testes de novo.`,
+      );
+    }
+    await new Promise((resolveDelay) => setTimeout(resolveDelay, 250));
+  }
 }

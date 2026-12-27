@@ -44,3 +44,6 @@ next-env.d.ts
 
 # fontes do Excalidraw, copiadas no postinstall
 /public/excalidraw/
+
+# build do servidor usado pelos testes de integração
+/.next-test/

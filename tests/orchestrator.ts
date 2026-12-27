@@ -1,13 +1,16 @@
 import { execFile } from "node:child_process";
-import { resolve } from "node:path";
 import { promisify } from "node:util";
+import { Client, type QueryResult, type QueryResultRow } from "pg";
+import {
+  COMPOSE_FILE,
+  DATABASE_URL,
+  PROJECT_ROOT,
+  WEB_SERVER_URL,
+} from "./environment";
 
 const execFileAsync = promisify(execFile);
 
-const PROJECT_ROOT = resolve(import.meta.dirname, "..");
-const COMPOSE_FILE = resolve(PROJECT_ROOT, "infra/compose.yaml");
-const WEB_SERVER_URL = "http://localhost:3000";
-const WEB_SERVER_TIMEOUT_MS = 60_000;
+const WEB_SERVER_TIMEOUT_MS = 90_000;
 
 async function waitForAllServices(): Promise<void> {
   await waitForWebServer();
@@ -56,40 +59,67 @@ async function compose(...args: string[]): Promise<string> {
   return stdout;
 }
 
-async function isDatabaseRunning(): Promise<boolean> {
-  const containerIds = await compose(
-    "ps",
-    "--status",
-    "running",
-    "--quiet",
-    "database",
-  );
-  return containerIds.trim() !== "";
-}
-
-/** Sobe o Postgres e só retorna quando o healthcheck passa. */
+/** Sobe o Postgres de testes e só retorna quando o healthcheck passa. */
 async function startDatabase(): Promise<void> {
   await compose("up", "--detach", "--wait", "database");
 }
 
+/** Para o Postgres de testes mantendo os dados, para simular o banco fora do ar. */
 async function stopDatabase(): Promise<void> {
   await compose("stop", "database");
 }
 
-/** Aplica as migrations pendentes, do mesmo jeito que o `npm run dev`. */
+/** Remove o container e o volume do Postgres de testes. */
+async function removeDatabase(): Promise<void> {
+  await compose("down", "--volumes");
+}
+
+/** Aplica as migrations pendentes no banco de testes. */
 async function runPendingMigrations(): Promise<void> {
-  await execFileAsync("npm", ["run", "migrations:up"], { cwd: PROJECT_ROOT });
+  await execFileAsync("npm", ["run", "migrations:up"], {
+    cwd: PROJECT_ROOT,
+    // O dotenv não sobrescreve variáveis já definidas: vale o banco de testes.
+    env: { ...process.env, DATABASE_URL },
+  });
+}
+
+/** Consulta direta ao banco de testes, para preparar ou conferir dados. */
+async function query<Row extends QueryResultRow = QueryResultRow>(
+  text: string,
+  values?: unknown[],
+): Promise<QueryResult<Row>> {
+  const client = new Client({ connectionString: DATABASE_URL });
+  await client.connect();
+
+  try {
+    return await client.query<Row>(text, values);
+  } finally {
+    await client.end();
+  }
+}
+
+/** Esvazia todas as tabelas da aplicação, preservando o schema. */
+async function clearDatabase(): Promise<void> {
+  const tables = await query<{ tablename: string }>(
+    `SELECT tablename FROM pg_tables
+     WHERE schemaname = 'public' AND tablename <> 'pgmigrations';`,
+  );
+  if (tables.rows.length === 0) return;
+
+  const tableNames = tables.rows.map((row) => `"${row.tablename}"`).join(", ");
+  await query(`TRUNCATE TABLE ${tableNames} RESTART IDENTITY CASCADE;`);
 }
 
 const orchestrator = {
-  projectRoot: PROJECT_ROOT,
   webServerUrl: WEB_SERVER_URL,
   waitForAllServices,
   isWebServerRunning,
-  isDatabaseRunning,
   startDatabase,
   stopDatabase,
+  removeDatabase,
   runPendingMigrations,
+  query,
+  clearDatabase,
 };
 
 export default orchestrator;

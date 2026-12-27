@@ -10,7 +10,7 @@ mensagens de erro em português; identificadores do código em inglês.
 
 - `npm run dev`: sobe o Postgres, aplica as migrations e inicia o Next em http://localhost:3000
 - `npm run migrations:create -- nome`: cria uma migration em `infra/migrations/`
-- `npm test`: testes de integração (sobe banco e Next sozinho, ou reaproveita os que já estão no ar)
+- `npm test`: testes de integração, em banco e servidor próprios (portas 5433 e 3100)
 - `npm run lint`: Prettier e ESLint
 - `npm run typecheck`: `next typegen` e `tsc`
 - `npm run ci`: tudo acima, na ordem; é o que o hook `pre-push` roda
@@ -46,9 +46,14 @@ Use `app/api/v1/status/route.ts` como referência.
 - Cheque o status antes de ler o corpo. Para erro, compare o objeto inteiro com
   `toEqual`.
 - Todo endpoint novo cobre o sucesso e ao menos um caminho de erro.
+- Os testes têm banco e servidor só deles e nunca tocam nos dados de
+  desenvolvimento. Use `orchestrator.webServerUrl` nas chamadas e
+  `orchestrator.clearDatabase()` no `beforeAll` de quem grava dados.
+- Variável de ambiente nova lida pela aplicação entra também em
+  `tests/environment.ts`, senão o servidor de testes herda o `.env.local`.
 - Os arquivos rodam em série (`fileParallelism: false`) porque compartilham o
-  banco. Quem parar o banco com `orchestrator.stopDatabase()` religa no
-  `afterAll`.
+  banco de testes. Quem parar o banco com `orchestrator.stopDatabase()` religa
+  no `afterAll`.
 
 ## Banco
 

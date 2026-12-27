@@ -66,10 +66,11 @@ npm test
 npm test -- tests/integration/api/v1/status/get.test.ts
 ```
 
-O `npm test` cuida do ambiente sozinho (`tests/global-setup.ts`): sobe o banco,
-aplica as migrations e inicia o `next dev` se não estiverem no ar e, no final,
-derruba só o que ele mesmo subiu. Com o `npm run dev` aberto em outro terminal, os testes usam esse
-servidor, e os logs dele aparecem nesse terminal.
+O `npm test` monta um ambiente só dele (`tests/global-setup.ts`) e o derruba no
+final: um Postgres próprio, na porta 5433, com as migrations aplicadas do zero,
+e um `next dev` próprio, na porta 3100. Ele nunca usa o banco nem o servidor de
+desenvolvimento, então pode rodar com o `npm run dev` aberto e pode apagar dados
+à vontade.
 
 Os arquivos espelham a rota, um por método HTTP:
 
