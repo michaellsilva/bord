@@ -59,7 +59,8 @@ vão em `.env.local`, que o Git ignora.
 | ----------------------------------- | --------------------------------------------------- |
 | `npm run dev`                       | Sobe o banco e o Next em modo de desenvolvimento    |
 | `npm test`                          | Roda os testes de integração                        |
-| `npm run test:watch`                | Testes em modo watch                                |
+| `npm run test:watch`                | Testes de integração em modo watch                  |
+| `npm run test:e2e`                  | Roda os testes E2E em um navegador real             |
 | `npm run lint`                      | Confere o Prettier e o ESLint no projeto inteiro    |
 | `npm run lint:prettier:fix`         | Formata o projeto inteiro                           |
 | `npm run typecheck`                 | Gera os tipos de rota do Next e roda o `tsc`        |
@@ -72,21 +73,34 @@ vão em `.env.local`, que o Git ignora.
 
 ## Testes
 
-Só há testes de integração, com Vitest: o Postgres roda de verdade no Docker, o
-Next roda de verdade e os testes chamam os endpoints por HTTP. Nada é mockado.
+Há duas suítes, e nenhuma usa mock (o ESLint bloqueia): o Postgres roda de
+verdade no Docker e o Next roda de verdade. Só o GitHub e o Google são trocados
+por serviços locais, em `tests/fakes/`.
+
+| Suíte      | Ferramenta | O que faz                                          | Onde                 |
+| ---------- | ---------- | -------------------------------------------------- | -------------------- |
+| Integração | Vitest     | Chama os endpoints por HTTP                        | `tests/integration/` |
+| E2E        | Playwright | Usa o bord pelo navegador, com o build de produção | `tests/e2e/`         |
 
 ```bash
 npm test
 npm test -- tests/integration/api/v1/status/get.test.ts
+
+npx playwright install chromium   # só na primeira vez
+npm run test:e2e
+npm run test:e2e -- boards --headed
 ```
 
-O `npm test` monta um ambiente só dele (`tests/global-setup.ts`) e o derruba no
-final: um Postgres próprio, na porta 5433, com as migrations aplicadas do zero,
-e um `next dev` próprio, na porta 3100. Ele nunca usa o banco nem o servidor de
-desenvolvimento, então pode rodar com o `npm run dev` aberto e pode apagar dados
-à vontade.
+Cada suíte monta um ambiente só dela (`tests/global-setup.ts`) e o derruba no
+final: Postgres, servidor e portas próprios (`tests/environment.ts`), com as
+migrations aplicadas do zero. Nenhuma usa o banco nem o servidor de
+desenvolvimento, então podem rodar com o `npm run dev` aberto e apagar dados à
+vontade.
 
-Os arquivos espelham a rota, um por método HTTP:
+Quando um teste E2E falha, o Playwright guarda o rastro em `test-results/`. No
+CI, ele fica anexado à execução.
+
+Os arquivos de integração espelham a rota, um por método HTTP:
 
 ```
 app/api/v1/status/route.ts
@@ -96,9 +110,9 @@ app/api/v1/status/route.ts
 
 ## CI
 
-O GitHub Actions (`.github/workflows/ci.yaml`) roda lint, typecheck e testes de
-integração, em paralelo, em todo pull request e nos pushes para `main` e
-`preview`. Os testes sobem o mesmo Postgres em Docker usado localmente e não
+O GitHub Actions (`.github/workflows/ci.yaml`) roda lint, typecheck, testes de
+integração e testes E2E, em paralelo, em todo pull request e nos pushes para
+`main` e `preview`. Os testes sobem o mesmo Postgres em Docker usado localmente e não
 precisam de nenhum segredo.
 
 Antes disso, os hooks do Husky fazem as mesmas checagens na sua máquina:
@@ -106,9 +120,9 @@ Antes disso, os hooks do Husky fazem as mesmas checagens na sua máquina:
 | Hook         | Quando       | O que roda                                               |
 | ------------ | ------------ | -------------------------------------------------------- |
 | `pre-commit` | `git commit` | Prettier e ESLint nos arquivos do commit (`lint-staged`) |
-| `pre-push`   | `git push`   | `npm run ci`: lint, typecheck e testes de integração     |
+| `pre-push`   | `git push`   | `npm run ci`: lint, typecheck, integração e E2E          |
 
-O `pre-push` precisa do Docker rodando.
+O `pre-push` precisa do Docker rodando e do navegador do Playwright instalado.
 
 ## Só na sua máquina
 
@@ -159,7 +173,7 @@ models/                 Regras de negócio, fora das rotas
 infra/                  Banco, migrations, Docker Compose, erros, controller,
                         validação e armazenamento de arquivos
 storage/                Imagens dos quadros (fora do Git; criada sob demanda)
-tests/                  Testes de integração e o orchestrator
+tests/                  Testes de integração e E2E, e o orchestrator
 docs/roadmap.md         Marcos e issues do projeto
 .claude/skills/         Skills de agente da Vercel (vercel-labs/agent-skills)
 ```

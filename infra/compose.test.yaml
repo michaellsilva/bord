@@ -1,17 +1,17 @@
-# Postgres exclusivo dos testes de integração: outra porta, outro container e
-# um volume anônimo, removido ao final. Nunca toca no banco de desenvolvimento.
+# Postgres exclusivo dos testes: outra porta, outro container e um volume
+# anônimo, removido ao final. Nunca toca no banco de desenvolvimento. Cada suíte
+# escolhe o nome do projeto e a porta (ver tests/environment.ts).
 name: bord-test
 
 services:
   database:
-    container_name: bord-postgres-test
     image: postgres:19-alpine
     environment:
       POSTGRES_USER: test_user
       POSTGRES_PASSWORD: test_password
       POSTGRES_DB: test_db
     ports:
-      - "127.0.0.1:5433:5432"
+      - "127.0.0.1:${BORD_TEST_DATABASE_PORT:-5433}:5432"
     healthcheck:
       test:
         [

@@ -12,6 +12,8 @@ import type { FakeGoogleRequest, FakeGoogleState } from "./fakes/google-server";
 import type { Connection, ConnectionProvider } from "@/models/connection";
 import {
   COMPOSE_FILE,
+  COMPOSE_PROJECT,
+  DATABASE_PORT,
   DATABASE_URL,
   GITHUB_SERVER_URL,
   GOOGLE_SERVER_URL,
@@ -64,8 +66,18 @@ async function isWebServerRunning(): Promise<boolean> {
 async function compose(...args: string[]): Promise<string> {
   const { stdout } = await execFileAsync(
     "docker",
-    ["compose", "--file", COMPOSE_FILE, ...args],
-    { cwd: PROJECT_ROOT },
+    [
+      "compose",
+      "--project-name",
+      COMPOSE_PROJECT,
+      "--file",
+      COMPOSE_FILE,
+      ...args,
+    ],
+    {
+      cwd: PROJECT_ROOT,
+      env: { ...process.env, BORD_TEST_DATABASE_PORT: String(DATABASE_PORT) },
+    },
   );
   return stdout;
 }
