@@ -93,9 +93,14 @@ app/api/v1/status/route.ts
   → tests/integration/api/v1/status/post.test.ts
 ```
 
-## CI local
+## CI
 
-Não há pipeline remoto: os hooks do Husky fazem esse papel na sua máquina.
+O GitHub Actions (`.github/workflows/ci.yaml`) roda lint, typecheck e testes de
+integração, em paralelo, em todo pull request e nos pushes para `main` e
+`preview`. Os testes sobem o mesmo Postgres em Docker usado localmente e não
+precisam de nenhum segredo.
+
+Antes disso, os hooks do Husky fazem as mesmas checagens na sua máquina:
 
 | Hook         | Quando       | O que roda                                               |
 | ------------ | ------------ | -------------------------------------------------------- |
