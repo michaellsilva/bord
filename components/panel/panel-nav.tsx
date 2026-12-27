@@ -11,7 +11,7 @@ const ICON_CLASS_NAME = "size-4 shrink-0";
  */
 export default function PanelNav() {
   return (
-    <header className="flex shrink-0 items-center gap-2 border-b border-zinc-200 px-4 py-2 md:sticky md:top-0 md:h-dvh md:w-56 md:flex-col md:items-stretch md:gap-6 md:border-r md:border-b-0 md:px-3 md:py-5 dark:border-zinc-800">
+    <header className="flex shrink-0 items-center gap-2 border-b border-zinc-200 px-4 py-2 md:w-56 md:flex-col md:items-stretch md:gap-6 md:border-r md:border-b-0 md:px-3 md:py-5 dark:border-zinc-800">
       <Link
         href="/"
         translate="no"

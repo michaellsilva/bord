@@ -41,3 +41,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# fontes do Excalidraw, copiadas no postinstall
+/public/excalidraw/

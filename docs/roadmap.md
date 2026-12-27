@@ -129,12 +129,12 @@ Um quadro infinito para desenhar e colar imagens. Depende da decisão D1.
 
 - **Tamanho:** M
 - **Depende de:** #2, D1
-- **Situação:** A fazer
+- **Situação:** Feito
 
-- [ ] Página de um quadro com desenho livre, formas, texto, setas, zoom e
+- [x] Página de um quadro com desenho livre, formas, texto, setas, zoom e
       arrastar
-- [ ] Desfazer e refazer
-- [ ] A biblioteca do quadro só é carregada nessa página
+- [x] Desfazer e refazer
+- [x] A biblioteca do quadro só é carregada nessa página
 
 ### #4 Salvar quadros no banco
 
