@@ -6,12 +6,14 @@
     "node": ">=24.15"
   },
   "scripts": {
-    "dev": "npm run services:up && next dev",
+    "dev": "npm run services:up && npm run migrations:up && next dev",
     "build": "next build",
     "start": "next start",
     "services:up": "docker compose --file infra/compose.yaml up --detach --wait",
     "services:stop": "docker compose --file infra/compose.yaml stop",
     "services:down": "docker compose --file infra/compose.yaml down",
+    "migrations:create": "node-pg-migrate create --migrations-dir infra/migrations --migration-file-language ts",
+    "migrations:up": "node-pg-migrate up --migrations-dir infra/migrations --envPath .env.development",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "npm run lint:prettier:check && npm run lint:eslint:check",
@@ -30,7 +32,9 @@
     "!(*.{js,jsx,mjs,cjs,ts,tsx,mts,cts})": "prettier --write --ignore-unknown"
   },
   "dependencies": {
+    "lucide-react": "^1.96.0",
     "next": "16.5.3",
+    "node-pg-migrate": "^9.0.1",
     "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -42,6 +46,7 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "dotenv": "^18.0.10",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "eslint-config-prettier": "^10.2.0",

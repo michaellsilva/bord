@@ -76,6 +76,11 @@ async function stopDatabase(): Promise<void> {
   await compose("stop", "database");
 }
 
+/** Aplica as migrations pendentes, do mesmo jeito que o `npm run dev`. */
+async function runPendingMigrations(): Promise<void> {
+  await execFileAsync("npm", ["run", "migrations:up"], { cwd: PROJECT_ROOT });
+}
+
 const orchestrator = {
   projectRoot: PROJECT_ROOT,
   webServerUrl: WEB_SERVER_URL,
@@ -84,6 +89,7 @@ const orchestrator = {
   isDatabaseRunning,
   startDatabase,
   stopDatabase,
+  runPendingMigrations,
 };
 
 export default orchestrator;

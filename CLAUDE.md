@@ -8,13 +8,19 @@ mensagens de erro em português; identificadores do código em inglês.
 
 ## Comandos
 
-- `npm run dev`: sobe o Postgres e o Next em http://localhost:3000
+- `npm run dev`: sobe o Postgres, aplica as migrations e inicia o Next em http://localhost:3000
+- `npm run migrations:create -- nome`: cria uma migration em `infra/migrations/`
 - `npm test`: testes de integração (sobe banco e Next sozinho, ou reaproveita os que já estão no ar)
 - `npm run lint`: Prettier e ESLint
 - `npm run typecheck`: `next typegen` e `tsc`
 - `npm run ci`: tudo acima, na ordem; é o que o hook `pre-push` roda
 
 Antes de dar uma tarefa por concluída, rode `npm run ci` e mostre a saída.
+
+## Roteiro
+
+O trabalho está dividido em marcos e issues em `docs/roadmap.md`. Ao concluir
+uma issue, marque os itens e mude a situação dela para `Feito` no mesmo commit.
 
 ## Padrão da API
 
@@ -44,8 +50,16 @@ Use `app/api/v1/status/route.ts` como referência.
   banco. Quem parar o banco com `orchestrator.stopDatabase()` religa no
   `afterAll`.
 
+## Banco
+
+- Toda mudança de schema é uma migration em `infra/migrations/` (TypeScript,
+  `node-pg-migrate`), com `up` e `down`. Nunca altere o banco à mão.
+- A aplicação e as migrations leem a mesma `DATABASE_URL`.
+
 ## Interface
 
+- Páginas do painel ficam em `app/(panel)/`. Módulo novo entra em
+  `modules/registry.ts`, que alimenta a navegação e o Início.
 - Siga as skills em `.claude/skills/` (boas práticas de React da Vercel e
   diretrizes de interface) ao criar ou revisar componentes.
 - Server Components por padrão; `"use client"` só no componente que precisa.

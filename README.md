@@ -3,11 +3,20 @@
 Painel pessoal modular para organizar a vida em um só lugar, inspirado nas
 funcionalidades do [lifeboard](https://github.com/lucianodiisouza/lifeboard).
 
-O projeto está no começo. Por enquanto existe só a base:
+A ideia é juntar o que hoje fica espalhado: as issues do GitHub, as caixas de
+entrada do Gmail e quadros livres, no estilo do Miro, para desenhar e colar
+imagens. O plano completo, com marcos, issues e tamanhos, está em
+[docs/roadmap.md](docs/roadmap.md).
+
+Por enquanto existe a base e a navegação; os três módulos ainda estão em
+construção.
 
 | Rota             | O que é                                           |
 | ---------------- | ------------------------------------------------- |
-| `/`              | Página "Em construção"                            |
+| `/`              | Início do painel, com um cartão por módulo        |
+| `/boards`        | Quadros (em construção)                           |
+| `/github`        | Issues do GitHub (em construção)                  |
+| `/gmail`         | Caixas de entrada do Gmail (em construção)        |
 | `/status`        | Página de status, atualizada a cada 2 segundos    |
 | `/api/v1/status` | Endpoint que informa a situação do banco de dados |
 
@@ -23,8 +32,8 @@ npm install
 npm run dev
 ```
 
-O `npm run dev` sobe o Postgres 19 no Docker, espera ele ficar saudável e inicia
-o Next em <http://localhost:3000>.
+O `npm run dev` sobe o Postgres 19 no Docker, espera ele ficar saudável, aplica
+as migrations pendentes e inicia o Next em <http://localhost:3000>.
 
 As credenciais do banco local ficam em `.env.development`. O arquivo é
 versionado porque só vale para o container de desenvolvimento; segredos reais
@@ -32,18 +41,20 @@ vão em `.env.local`, que o Git ignora.
 
 ## Scripts
 
-| Script                      | O que faz                                           |
-| --------------------------- | --------------------------------------------------- |
-| `npm run dev`               | Sobe o banco e o Next em modo de desenvolvimento    |
-| `npm test`                  | Roda os testes de integração                        |
-| `npm run test:watch`        | Testes em modo watch                                |
-| `npm run lint`              | Confere o Prettier e o ESLint no projeto inteiro    |
-| `npm run lint:prettier:fix` | Formata o projeto inteiro                           |
-| `npm run typecheck`         | Gera os tipos de rota do Next e roda o `tsc`        |
-| `npm run ci`                | Lint, typecheck e testes: o CI completo, local      |
-| `npm run services:up`       | Sobe só o Postgres                                  |
-| `npm run services:stop`     | Para o Postgres, mantendo os dados                  |
-| `npm run services:down`     | Remove o container (o volume com os dados continua) |
+| Script                              | O que faz                                           |
+| ----------------------------------- | --------------------------------------------------- |
+| `npm run dev`                       | Sobe o banco e o Next em modo de desenvolvimento    |
+| `npm test`                          | Roda os testes de integração                        |
+| `npm run test:watch`                | Testes em modo watch                                |
+| `npm run lint`                      | Confere o Prettier e o ESLint no projeto inteiro    |
+| `npm run lint:prettier:fix`         | Formata o projeto inteiro                           |
+| `npm run typecheck`                 | Gera os tipos de rota do Next e roda o `tsc`        |
+| `npm run ci`                        | Lint, typecheck e testes: o CI completo, local      |
+| `npm run migrations:create -- nome` | Cria um arquivo de migration em `infra/migrations/` |
+| `npm run migrations:up`             | Aplica as migrations pendentes                      |
+| `npm run services:up`               | Sobe só o Postgres                                  |
+| `npm run services:stop`             | Para o Postgres, mantendo os dados                  |
+| `npm run services:down`             | Remove o container (o volume com os dados continua) |
 
 ## Testes
 
@@ -55,9 +66,9 @@ npm test
 npm test -- tests/integration/api/v1/status/get.test.ts
 ```
 
-O `npm test` cuida do ambiente sozinho (`tests/global-setup.ts`): sobe o banco e
-o `next dev` se não estiverem no ar e, no final, derruba só o que ele mesmo
-subiu. Com o `npm run dev` aberto em outro terminal, os testes usam esse
+O `npm test` cuida do ambiente sozinho (`tests/global-setup.ts`): sobe o banco,
+aplica as migrations e inicia o `next dev` se não estiverem no ar e, no final,
+derruba só o que ele mesmo subiu. Com o `npm run dev` aberto em outro terminal, os testes usam esse
 servidor, e os logs dele aparecem nesse terminal.
 
 Os arquivos espelham a rota, um por método HTTP:
@@ -83,10 +94,14 @@ O `pre-push` precisa do Docker rodando.
 
 ```
 app/                    Páginas e rotas (App Router)
+  (panel)/              Páginas que ficam dentro da navegação do painel
   api/v1/<recurso>/     Endpoints da API, sempre versionados
-infra/                  Banco, Docker Compose, erros e controller da API
+components/             Componentes de interface compartilhados
+modules/registry.ts     Lista dos módulos: alimenta a navegação e o Início
 models/                 Regras de negócio, fora das rotas
+infra/                  Banco, migrations, Docker Compose, erros e controller
 tests/                  Testes de integração e o orchestrator
+docs/roadmap.md         Marcos e issues do projeto
 .claude/skills/         Skills de agente da Vercel (vercel-labs/agent-skills)
 ```
 

@@ -7,13 +7,14 @@ const NEXT_BIN = createRequire(import.meta.url).resolve("next/dist/bin/next");
 const WEB_SERVER_PORT = new URL(orchestrator.webServerUrl).port;
 
 /**
- * Prepara o ambiente dos testes de integração: Postgres no Docker e o Next
- * rodando. O que já estava no ar é reaproveitado e continua no ar depois;
- * o que este setup subiu, ele mesmo derruba no final.
+ * Prepara o ambiente dos testes de integração: Postgres no Docker, com as
+ * migrations aplicadas, e o Next rodando. O que já estava no ar é reaproveitado
+ * e continua no ar depois; o que este setup subiu, ele mesmo derruba no final.
  */
 export default async function setup() {
   const databaseWasRunning = await orchestrator.isDatabaseRunning();
   await orchestrator.startDatabase();
+  await orchestrator.runPendingMigrations();
 
   const webServer = (await orchestrator.isWebServerRunning())
     ? undefined

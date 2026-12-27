@@ -1,0 +1,320 @@
+# Roteiro do bord
+
+O bord existe para reunir em um só lugar o que hoje está espalhado: as issues do
+GitHub, as caixas de entrada do Gmail e um quadro livre, no estilo do Miro, para
+desenhar e colar imagens.
+
+Este documento divide o trabalho em marcos e issues, com tamanho e dependências.
+Enquanto o projeto for só local, ele faz o papel das issues do GitHub: cada
+issue daqui pode virar uma issue de verdade quando houver repositório remoto.
+
+## Como ler
+
+**Tamanho** é relativo, não é prazo:
+
+| Tamanho | O que significa                                                     |
+| ------- | ------------------------------------------------------------------- |
+| P       | Uma tela ou um endpoint, sem serviço externo                        |
+| M       | Uma fatia completa: banco, API, tela e testes                       |
+| G       | Fatia com serviço externo e incerteza (OAuth, sincronização, cotas) |
+
+Como referência, montar a base do projeto (status, testes e CI local) foi um M.
+
+**Situação** de cada issue: `A fazer`, `Fazendo` ou `Feito`.
+
+## Resumo
+
+| Marco | Entrega                                   | Issues  | Tamanhos   | Precisa de você                 |
+| ----- | ----------------------------------------- | ------- | ---------- | ------------------------------- |
+| M0    | Fundação: status, testes, CI local        | —       | —          | Feito                           |
+| M1    | Base do painel: migrations e navegação    | #1, #2  | P, M       | Feito                           |
+| M2    | Quadros no estilo do Miro                 | #3–#6   | M, M, M, P | Decisão D1                      |
+| M3    | GitHub: suas issues                       | #7–#10  | M, P, M, M | Um token do GitHub              |
+| M4    | Gmail: suas caixas de entrada             | #11–#14 | P, G, G, M | Decisão D2 e credenciais Google |
+| M5    | Tudo em um só lugar: resumo e busca       | #15–#16 | M, M       | Decisão D3                      |
+| M6    | Fora do localhost: login, backup e deploy | —       | A estimar  | Decidir quando publicar         |
+
+São 16 issues até o M5: 4 pequenas, 10 médias e 2 grandes.
+
+**Ordem sugerida:** M2, M3, M4 e M5; o M1 já está pronto. Os quadros vêm
+primeiro porque não dependem de nenhum serviço externo e já servem para o dia a
+dia. O Gmail fica por último entre as integrações por ser a mais complexa; as
+credenciais do Google (#11) podem ser criadas em paralelo, a qualquer momento.
+
+## Decisões em aberto
+
+### D1. Motor do quadro
+
+Construir um quadro infinito do zero é um projeto à parte. As duas bibliotecas
+maduras para React:
+
+|                    | Excalidraw                        | tldraw                                                                            |
+| ------------------ | --------------------------------- | --------------------------------------------------------------------------------- |
+| Licença            | MIT, sem restrição                | Própria: exige chave de licença em produção                                       |
+| Uso em `localhost` | Livre                             | Livre, sem chave                                                                  |
+| Uso em um domínio  | Livre                             | Licença hobby (não comercial, com marca d'água, sujeita a aprovação) ou comercial |
+| Aparência          | Traço de desenho à mão, ajustável | A mais parecida com o Miro                                                        |
+| Colar imagens      | Sim                               | Sim                                                                               |
+
+**Recomendação: Excalidraw.** Atende ao que foi pedido (desenhar e colar
+imagens) e não cria dependência de licença no dia em que o bord sair do
+`localhost`. Se a prioridade for ficar o mais parecido possível com o Miro, o
+tldraw é a alternativa. Fontes:
+[licença do tldraw](https://tldraw.dev/sdk-features/license-key) e
+[licença hobby](https://tldraw.dev/get-a-license/hobby).
+
+### D2. Como ler o Gmail
+
+|               | API do Gmail com OAuth                          | IMAP com senha de app                   |
+| ------------- | ----------------------------------------------- | --------------------------------------- |
+| Configuração  | Projeto no Google Cloud e tela de consentimento | Senha de app por conta (exige 2 etapas) |
+| Várias contas | Sim, um consentimento por conta                 | Sim, uma senha por conta                |
+| Recursos      | Conversas, marcadores, não lidas, link direto   | Mensagens e pastas                      |
+| Segurança     | Acesso só de leitura, revogável por conta       | A senha dá acesso total à caixa         |
+
+**Recomendação: API do Gmail com OAuth**, com acesso só de leitura. Um ponto de
+atenção: enquanto o app do Google Cloud estiver em modo "Teste", a autorização
+expira a cada 7 dias; é preciso publicá-lo como "Em produção" (para uso pessoal
+não é exigida a verificação do Google). Fontes:
+[público do app](https://support.google.com/cloud/answer/15549945) e
+[escopos restritos](https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification).
+
+### D3. O que mais entra
+
+O pedido cobre GitHub, Gmail e quadros. "Organizar tudo que faço hoje" pode
+incluir mais coisas (tarefas, anotações, agenda, finanças). Vale listar o que
+você usa no dia a dia para decidir o que entra depois do M4. Nada disso está
+estimado aqui.
+
+## M1. Base do painel
+
+O que os três módulos precisam para existir.
+
+### #1 Migrations do banco
+
+- **Tamanho:** P
+- **Depende de:** nada
+- **Situação:** Feito
+
+Hoje o banco não tem nenhuma tabela. Quadros, conexões e caches precisam de um
+jeito versionado de criar e alterar o schema.
+
+- [x] Migrations em `infra/migrations/`, aplicadas com `node-pg-migrate`
+- [x] `npm run migrations:create` e `npm run migrations:up`
+- [x] `npm run dev` aplica as migrations pendentes antes de subir o Next
+- [x] O setup dos testes aplica as migrations pendentes
+
+### #2 Casca do painel
+
+- **Tamanho:** M
+- **Depende de:** nada
+- **Situação:** Feito
+
+A navegação que junta os módulos. A página inicial deixa de ser só "Em
+construção" e passa a ser o painel.
+
+- [x] Navegação entre Início, Quadros, GitHub e Gmail, com link para o Status
+- [x] Lista única de módulos (nome, rota, ícone, descrição) que alimenta a
+      navegação e a página inicial
+- [x] Início com um cartão por módulo; módulo que ainda não existe aparece como
+      "Em construção"
+- [x] Funciona no celular e no desktop, no tema claro e no escuro, e pelo
+      teclado
+
+## M2. Quadros
+
+Um quadro infinito para desenhar e colar imagens. Depende da decisão D1.
+
+### #3 Quadro funcionando na tela
+
+- **Tamanho:** M
+- **Depende de:** #2, D1
+- **Situação:** A fazer
+
+- [ ] Página de um quadro com desenho livre, formas, texto, setas, zoom e
+      arrastar
+- [ ] Desfazer e refazer
+- [ ] A biblioteca do quadro só é carregada nessa página
+
+### #4 Salvar quadros no banco
+
+- **Tamanho:** M
+- **Depende de:** #1, #3
+- **Situação:** A fazer
+
+- [ ] Tabela `boards`
+- [ ] `GET` e `POST /api/v1/boards`; `GET`, `PATCH` e `DELETE /api/v1/boards/[id]`
+- [ ] Salvamento automático, com indicação de "Salvando…" e "Salvo"
+- [ ] Recarregar a página mantém o desenho
+- [ ] Testes de integração de cada endpoint, incluindo quadro inexistente (404)
+      e dados inválidos (400)
+
+### #5 Imagens com copiar e colar
+
+- **Tamanho:** M
+- **Depende de:** #4
+- **Situação:** A fazer
+
+- [ ] Colar (Ctrl+V) e arrastar imagens para o quadro
+- [ ] Upload em `POST /api/v1/boards/[id]/assets`; arquivos em `storage/`, fora
+      do Git, com os metadados no banco
+- [ ] Limite de tamanho e tipos aceitos (PNG, JPEG, WebP e GIF), com erro claro
+- [ ] A imagem continua no quadro depois de recarregar
+- [ ] Testes de integração do upload
+
+### #6 Lista de quadros
+
+- **Tamanho:** P
+- **Depende de:** #4
+- **Situação:** A fazer
+
+- [ ] Página com os quadros, do mais recente para o mais antigo
+- [ ] Criar, renomear e excluir (com confirmação)
+- [ ] Cartão no Início com os quadros recentes
+
+## M3. GitHub
+
+As issues do seu usuário, sem abrir o GitHub.
+
+### #7 Cofre de conexões
+
+- **Tamanho:** M
+- **Depende de:** #1
+- **Situação:** A fazer
+
+Lugar seguro para guardar o token do GitHub e, depois, as autorizações do
+Google.
+
+- [ ] Tabela `connections`, com as credenciais criptografadas (AES-256-GCM)
+- [ ] Chave de criptografia em `.env.local`, fora do Git
+- [ ] Página "Conexões" para conectar e desconectar contas
+- [ ] O token nunca volta para o navegador nem aparece em log
+- [ ] Servidor de desenvolvimento acessível só pela própria máquina
+      (`127.0.0.1`), já que o painel passa a mostrar dados pessoais
+
+### #8 Conectar o GitHub
+
+- **Tamanho:** P
+- **Depende de:** #7
+- **Precisa de você:** criar um token de acesso pessoal
+- **Situação:** A fazer
+
+- [ ] Informar o token na página "Conexões"; o bord valida e mostra o usuário
+      conectado
+- [ ] Token inválido ou sem permissão recebe erro claro
+- [ ] Passo a passo para criar o token com o mínimo de permissão (leitura de
+      issues). A confirmar na hora: um token clássico cobre todas as
+      organizações; o de granularidade fina vale para um dono por token
+
+### #9 Buscar e guardar as issues
+
+- **Tamanho:** M
+- **Depende de:** #8
+- **Situação:** A fazer
+
+- [ ] Issues abertas atribuídas a você, criadas por você e que mencionam você
+- [ ] Pull requests separados das issues (a API do GitHub devolve os dois
+      juntos)
+- [ ] Cópia local em `github_issues`, para o painel abrir rápido
+- [ ] Sincronização manual e automática, respeitando paginação e limite de
+      requisições
+- [ ] Testes de integração contra um serviço local que responde como a API do
+      GitHub, apontado por variável de ambiente (sem mock dentro do código)
+
+### #10 Página e cartão do GitHub
+
+- **Tamanho:** M
+- **Depende de:** #9
+- **Situação:** A fazer
+
+- [ ] Abas "Atribuídas a mim", "Criadas por mim" e "Menções"
+- [ ] Filtro por repositório e busca por título, refletidos na URL
+- [ ] Cada issue abre no GitHub
+- [ ] Cartão no Início com a contagem e as mais recentes
+
+## M4. Gmail
+
+Suas caixas de entrada, de várias contas, em uma só. Depende da decisão D2; as
+issues abaixo consideram a API do Gmail com OAuth.
+
+### #11 Credenciais do Google
+
+- **Tamanho:** P
+- **Depende de:** D2
+- **Precisa de você:** feito por você no Google Cloud, com um passo a passo
+- **Situação:** A fazer
+
+- [ ] Projeto no Google Cloud com a API do Gmail ativada
+- [ ] Tela de consentimento e cliente OAuth do tipo "Web"
+- [ ] App publicado como "Em produção", para a autorização não expirar em 7 dias
+- [ ] ID e segredo do cliente em `.env.local`
+
+### #12 Conectar contas do Gmail
+
+- **Tamanho:** G
+- **Depende de:** #7, #11
+- **Situação:** A fazer
+
+- [ ] Botão "Conectar conta do Google" que leva ao consentimento e volta ao bord
+- [ ] Acesso só de leitura (`gmail.readonly`)
+- [ ] Várias contas conectadas ao mesmo tempo
+- [ ] Autorização guardada no cofre e renovada sozinha
+- [ ] Conta revogada no Google aparece como "Reconectar", sem quebrar o painel
+
+### #13 Buscar e guardar os e-mails
+
+- **Tamanho:** G
+- **Depende de:** #12
+- **Situação:** A fazer
+
+- [ ] Conversas da caixa de entrada de cada conta: remetente, assunto, trecho,
+      data e se foi lida
+- [ ] Cópia local, para o painel abrir rápido
+- [ ] Sincronização manual e automática, respeitando as cotas da API
+- [ ] Testes de integração contra um serviço local que responde como a API do
+      Gmail
+
+### #14 Página e cartão do Gmail
+
+- **Tamanho:** M
+- **Depende de:** #13
+- **Situação:** A fazer
+
+- [ ] Caixa unificada, com filtro por conta e não lidas primeiro
+- [ ] Cada conversa abre no Gmail, na conta certa
+- [ ] Cartão no Início com as não lidas por conta
+- [ ] Nesta versão o corpo do e-mail não é exibido, só o trecho
+
+Fica para depois: marcar como lido e arquivar pelo bord (exige permissão de
+escrita, `gmail.modify`).
+
+## M5. Tudo em um só lugar
+
+### #15 Início com o resumo do dia
+
+- **Tamanho:** M
+- **Depende de:** #6, #10, #14
+- **Situação:** A fazer
+
+- [ ] Issues atribuídas, e-mails não lidos e quadros recentes na mesma tela
+- [ ] Os números se atualizam sozinhos
+
+### #16 Busca global
+
+- **Tamanho:** M
+- **Depende de:** #6, #10, #14
+- **Situação:** A fazer
+
+- [ ] Atalho Ctrl+K
+- [ ] Busca em quadros (nome), issues (título e repositório) e e-mails (assunto
+      e remetente)
+
+## M6. Fora do localhost
+
+Só quando você quiser acessar o bord de outro aparelho ou publicá-lo. Ainda sem
+estimativa detalhada:
+
+- Login de usuário único e sessões (obrigatório antes de qualquer publicação)
+- Backup do banco e da pasta `storage/`
+- Imagem Docker e deploy
+- Repositório remoto no GitHub
