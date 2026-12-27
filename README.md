@@ -35,7 +35,8 @@ uma vez.
 
 ## Requisitos
 
-- Node.js 24.15 ou mais novo
+- Node.js 26 (LTS). A versão está fixada no `package.json`, lido pelo CI, e no
+  `.nvmrc`: com o nvm, rode `nvm install` na raiz do projeto
 - Docker com Docker Compose
 
 ## Como rodar
