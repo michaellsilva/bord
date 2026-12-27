@@ -9,7 +9,9 @@ describe("GET /api/v1/status", () => {
   describe("Anonymous user", () => {
     describe("Retrieving current system status", () => {
       test("With all services available", async () => {
-        const response = await fetch("http://localhost:3000/api/v1/status");
+        const response = await fetch(
+          `${orchestrator.webServerUrl}/api/v1/status`,
+        );
         expect(response.status).toBe(200);
 
         const responseBody = await response.json();
@@ -40,7 +42,9 @@ describe("GET /api/v1/status", () => {
 
     describe("Retrieving current system status", () => {
       test("With the database stopped", async () => {
-        const response = await fetch("http://localhost:3000/api/v1/status");
+        const response = await fetch(
+          `${orchestrator.webServerUrl}/api/v1/status`,
+        );
         expect(response.status).toBe(503);
 
         const responseBody = await response.json();

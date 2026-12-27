@@ -57,11 +57,15 @@ export class InternalServerError extends PublicError {
 }
 
 export class ServiceError extends PublicError {
-  constructor({ cause, message }: { cause?: unknown; message?: string } = {}) {
+  constructor({
+    cause,
+    message,
+    action,
+  }: { cause?: unknown; message?: string; action?: string } = {}) {
     super({
       name: "ServiceError",
       message: message ?? "Serviço indisponível no momento.",
-      action: "Verifique se o serviço está disponível.",
+      action: action ?? "Verifique se o serviço está disponível.",
       statusCode: 503,
       cause,
     });
@@ -75,6 +79,56 @@ export class MethodNotAllowedError extends PublicError {
       message: "Método não permitido para este endpoint.",
       action: "Verifique se o método HTTP enviado é válido para este endpoint.",
       statusCode: 405,
+    });
+  }
+}
+
+export class ValidationError extends PublicError {
+  constructor({
+    cause,
+    message,
+    action,
+  }: { cause?: unknown; message?: string; action?: string } = {}) {
+    super({
+      name: "ValidationError",
+      message: message ?? "Um erro de validação ocorreu.",
+      action: action ?? "Ajuste os dados enviados e tente novamente.",
+      statusCode: 400,
+      cause,
+    });
+  }
+}
+
+export class NotFoundError extends PublicError {
+  constructor({
+    cause,
+    message,
+    action,
+  }: { cause?: unknown; message?: string; action?: string } = {}) {
+    super({
+      name: "NotFoundError",
+      message: message ?? "Não foi possível encontrar este recurso no sistema.",
+      action:
+        action ??
+        "Verifique se os parâmetros enviados na consulta estão certos.",
+      statusCode: 404,
+      cause,
+    });
+  }
+}
+
+export class ForbiddenError extends PublicError {
+  constructor({
+    cause,
+    message,
+    action,
+  }: { cause?: unknown; message?: string; action?: string } = {}) {
+    super({
+      name: "ForbiddenError",
+      message: message ?? "Você não tem permissão para executar esta ação.",
+      action: action ?? "Verifique se a requisição parte do próprio bord.",
+      statusCode: 403,
+      cause,
     });
   }
 }
