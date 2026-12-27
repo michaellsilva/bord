@@ -36,10 +36,18 @@ Como referência, montar a base do projeto (status, testes e CI local) foi um M.
 
 São 16 issues até o M5: 4 pequenas, 10 médias e 2 grandes.
 
-**Ordem sugerida:** M2, M3, M4 e M5; o M1, o M2 e o M3 já estão prontos. Os quadros vêm
-primeiro porque não dependem de nenhum serviço externo e já servem para o dia a
-dia. O Gmail fica por último entre as integrações por ser a mais complexa; as
-credenciais do Google (#11) podem ser criadas em paralelo, a qualquer momento.
+Do M1 ao M5 está tudo implementado, com testes. O que ainda depende de você:
+
+1. **GitHub:** criar um token e colar em Conexões
+   ([docs/github-token.md](github-token.md)).
+2. **Gmail:** criar o cliente OAuth no Google Cloud e pôr as credenciais no
+   `.env.local` ([docs/google-credentials.md](google-credentials.md), issue
+   #11), depois conectar as contas em Conexões.
+3. **Conferir com as contas de verdade:** as duas integrações foram testadas
+   contra serviços locais que imitam o GitHub e o Google, não contra os
+   serviços reais. As notas das issues #8 e #14 dizem o que olhar.
+4. **Decisões:** confirmar a D1 (Excalidraw) e a D2 (API do Gmail), adotadas
+   pelas recomendações, e responder a D3 (o que mais entra no painel).
 
 ## Decisões em aberto
 
@@ -316,7 +324,7 @@ escrita, `gmail.modify`).
 Ainda não foi testado com uma conta do Google de verdade: tudo foi conferido
 contra o serviço local dos testes. Ao conectar a primeira conta, vale conferir
 se o link de cada conversa abre no Gmail na conta certa (o endereço usado é
-`https://mail.google.com/mail/?authuser=<e-mail>#inbox/<id da conversa>`).
+`https://mail.google.com/mail/?authuser=<e-mail>#all/<id da conversa>`).
 
 ## M5. Tudo em um só lugar
 

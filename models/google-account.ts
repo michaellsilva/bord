@@ -17,6 +17,8 @@ export type GoogleConnectFailure =
   | "state_mismatch"
   | "no_refresh_token"
   | "missing_scope"
+  | "api_disabled"
+  | "refused"
   | "invalid_client"
   | "unavailable";
 
@@ -140,6 +142,10 @@ async function finishAuthorization(input: {
         return fail("invalid_client");
       case "forbidden":
         return fail("missing_scope");
+      case "api_disabled":
+        return fail("api_disabled");
+      case "refused":
+        return fail("refused");
       default:
         return fail("unavailable");
     }

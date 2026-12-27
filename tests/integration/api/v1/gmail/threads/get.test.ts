@@ -131,7 +131,7 @@ describe("GET /api/v1/gmail/threads", () => {
           "Relatório trimestral",
         ]);
         expect(responseBody.items[0].url).toBe(
-          "https://mail.google.com/mail/?authuser=trabalho%40empresa.example#inbox/w2",
+          "https://mail.google.com/mail/?authuser=trabalho%40empresa.example#all/w2",
         );
         // Os totais continuam mostrando as duas contas.
         expect(responseBody.counts).toHaveLength(2);

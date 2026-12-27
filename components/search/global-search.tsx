@@ -130,18 +130,32 @@ export default function GlobalSearch() {
     return () => clearTimeout(timer);
   }, [text]);
 
-  const canSearch = isOpen && query.length >= MIN_QUERY_LENGTH;
-  const { data, error, isLoading } = useSWR<SearchResults, ApiError>(
+  const typed = text.trim();
+  const canSearch =
+    isOpen &&
+    query.length >= MIN_QUERY_LENGTH &&
+    typed.length >= MIN_QUERY_LENGTH;
+  const { data, error } = useSWR<SearchResults, ApiError>(
     canSearch ? `${SEARCH_ENDPOINT}?q=${encodeURIComponent(query)}` : null,
     fetchJson,
     { keepPreviousData: true },
   );
 
-  const results = canSearch ? data : undefined;
+  // Enquanto a resposta nova não chega, o resultado anterior continua na tela
+  // se o texto for uma continuação dele (evita a lista piscar a cada letra),
+  // mas só o resultado do texto atual pode ser escolhido.
+  const results =
+    canSearch &&
+    data &&
+    (typed.startsWith(data.query) || data.query.startsWith(typed))
+      ? data
+      : undefined;
+  const isCurrent = results?.query === typed;
   const groups = results ? toGroups(results) : [];
   const options = groups.flatMap((group) => group.options);
-  const activeOption =
-    options.find(({ id }) => id === activeId) ?? options.at(0) ?? null;
+  const activeOption = isCurrent
+    ? (options.find(({ id }) => id === activeId) ?? options.at(0) ?? null)
+    : null;
   const listboxId = `${baseId}-results`;
   const optionDomId = (option: SearchOption) => `${baseId}-${option.id}`;
 
@@ -214,7 +228,7 @@ export default function GlobalSearch() {
             name="q"
             role="combobox"
             aria-label="Buscar em quadros, issues e e-mails"
-            aria-expanded={options.length > 0}
+            aria-expanded={isCurrent && options.length > 0}
             aria-controls={listboxId}
             aria-autocomplete="list"
             aria-activedescendant={
@@ -234,7 +248,8 @@ export default function GlobalSearch() {
           id={listboxId}
           role="listbox"
           aria-label="Resultados"
-          className="relative max-h-[min(24rem,55vh)] overflow-y-auto overscroll-contain p-2 empty:hidden"
+          aria-busy={!isCurrent}
+          className={`relative max-h-[min(24rem,55vh)] overflow-y-auto overscroll-contain p-2 empty:hidden ${isCurrent ? "" : "opacity-60"}`}
         >
           {groups.map((group, groupIndex) => (
             <div
@@ -266,15 +281,13 @@ export default function GlobalSearch() {
           role="status"
           className="px-5 py-4 text-sm text-pretty text-zinc-600 empty:hidden dark:text-zinc-400"
         >
-          {text.trim().length < MIN_QUERY_LENGTH ? (
+          {typed.length < MIN_QUERY_LENGTH ? (
             "Digite pelo menos 2 letras. A busca olha o nome dos quadros, o título e o repositório das issues, e o assunto e o remetente dos e-mails."
-          ) : error && !results ? (
+          ) : error && !isCurrent ? (
             `${error.message} ${error.action}`
-          ) : !results ? (
-            isLoading || query !== text.trim() ? (
-              "Buscando…"
-            ) : null
-          ) : options.length === 0 ? (
+          ) : !isCurrent && options.length === 0 ? (
+            "Buscando…"
+          ) : results && options.length === 0 ? (
             <>Nada encontrado para “{results.query}”.</>
           ) : null}
         </p>

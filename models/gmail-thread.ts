@@ -1,7 +1,11 @@
 import * as z from "zod";
 import database from "@/infra/database";
 import { PublicError } from "@/infra/errors";
-import google, { GoogleError, type GmailThread } from "@/infra/google";
+import google, {
+  GoogleError,
+  type GmailMessage,
+  type GmailThread,
+} from "@/infra/google";
 import {
   decodeHeader,
   decodeHtmlEntities,
@@ -349,12 +353,27 @@ type StoredThread = {
 };
 
 function toStoredThread(thread: GmailThread): StoredThread | null {
-  const messages = thread.messages ?? [];
-  const first = messages.at(0);
-  const last = messages.at(-1);
+  const all = thread.messages ?? [];
+  const hasLabel = (message: GmailMessage, label: string) =>
+    message.labelIds?.includes(label) ?? false;
+
+  // A API devolve a conversa inteira: também as respostas que o próprio
+  // usuário enviou, os rascunhos e o que foi para a lixeira. A linha da caixa
+  // de entrada descreve a última mensagem recebida.
+  const kept = all.filter(
+    (message) =>
+      !hasLabel(message, "DRAFT") &&
+      !hasLabel(message, "TRASH") &&
+      !hasLabel(message, "SPAM"),
+  );
+  const received = kept.filter((message) => hasLabel(message, "INBOX"));
+  const shown = received.length > 0 ? received : kept.length > 0 ? kept : all;
+
+  const first = (kept.length > 0 ? kept : all).at(0);
+  const last = shown.at(-1);
   if (!first || !last) return null;
 
-  const header = (message: typeof first, name: string) =>
+  const header = (message: GmailMessage, name: string) =>
     message.payload?.headers?.find(
       (item) => item.name.toLowerCase() === name.toLowerCase(),
     )?.value ?? "";
@@ -363,14 +382,23 @@ function toStoredThread(thread: GmailThread): StoredThread | null {
   return {
     thread_id: thread.id,
     history_id: thread.historyId,
-    subject: decodeHeader(header(first, "Subject")).trim() || "(sem assunto)",
-    sender_name: sender.name,
-    sender_email: sender.email,
-    snippet: decodeHtmlEntities(last.snippet ?? "").trim(),
-    message_count: messages.length,
-    is_unread: messages.some(({ labelIds }) => labelIds?.includes("UNREAD")),
+    subject:
+      cleanText(decodeHeader(header(first, "Subject"))) || "(sem assunto)",
+    sender_name: sender.name ? cleanText(sender.name) || null : null,
+    sender_email: sender.email ? cleanText(sender.email) || null : null,
+    snippet: cleanText(decodeHtmlEntities(last.snippet ?? "")),
+    message_count: kept.length > 0 ? kept.length : all.length,
+    is_unread: shown.some((message) => hasLabel(message, "UNREAD")),
     last_message_at: new Date(Number(last.internalDate ?? 0)).toISOString(),
   };
+}
+
+/**
+ * Tira caracteres de controle de um texto que veio de e-mail. O NUL, em
+ * especial, não é aceito pelo Postgres e derrubaria a sincronização inteira.
+ */
+function cleanText(text: string): string {
+  return text.replace(/[\u0000-\u001F\u007F]+/g, " ").trim();
 }
 
 function toSyncFailure(error: unknown): { message: string; action: string } {
@@ -387,6 +415,18 @@ function toSyncFailure(error: unknown): { message: string; action: string } {
           message: "O acesso ao Gmail desta conta não foi permitido.",
           action:
             "Reconecte a conta em Conexões, mantendo a permissão marcada.",
+        };
+      case "api_disabled":
+        return {
+          message:
+            "A API do Gmail não está ativada no projeto do Google Cloud.",
+          action:
+            "Ative a Gmail API no console (passo 1 de docs/google-credentials.md) e tente de novo em alguns minutos.",
+        };
+      case "refused":
+        return {
+          message: "O Google recusou o acesso ao Gmail desta conta.",
+          action: `Tente de novo mais tarde. Motivo informado pelo Google: ${error.reason ?? "não informado"}.`,
         };
       case "rate_limited":
         return {
@@ -423,9 +463,12 @@ function toItem(row: ThreadRow): GmailThreadItem {
   };
 }
 
-/** Endereço que abre a conversa no Gmail, já na conta certa. */
+/**
+ * Endereço que abre a conversa no Gmail, já na conta certa. `#all` acha a
+ * conversa mesmo que ela já tenha sido arquivada desde a última sincronização.
+ */
 export function buildThreadUrl(accountName: string, threadId: string): string {
-  return `https://mail.google.com/mail/?authuser=${encodeURIComponent(accountName)}#inbox/${encodeURIComponent(threadId)}`;
+  return `https://mail.google.com/mail/?authuser=${encodeURIComponent(accountName)}#all/${encodeURIComponent(threadId)}`;
 }
 
 const gmailThread = { findAll, syncAll };

@@ -13,18 +13,30 @@ export type GoogleErrorKind =
   | "invalid_grant"
   | "invalid_client"
   | "unauthorized"
+  /** O token não tem a permissão de leitura do Gmail. */
   | "forbidden"
+  /** A API do Gmail não está ativada no projeto do Google Cloud. */
+  | "api_disabled"
+  /** O Google recusou o acesso por outro motivo (`reason` diz qual). */
+  | "refused"
   | "rate_limited"
   | "unavailable";
 
 /** Falha ao falar com o Google. Os models traduzem para os erros públicos. */
 export class GoogleError extends Error {
   readonly kind: GoogleErrorKind;
+  /** Código do motivo informado pelo Google, quando há um. */
+  readonly reason: string | null;
 
-  constructor(kind: GoogleErrorKind, message: string, cause?: unknown) {
-    super(message, { cause });
+  constructor(
+    kind: GoogleErrorKind,
+    message: string,
+    options: { cause?: unknown; reason?: string } = {},
+  ) {
+    super(message, { cause: options.cause });
     this.name = "GoogleError";
     this.kind = kind;
+    this.reason = options.reason ?? null;
   }
 }
 
@@ -126,7 +138,20 @@ async function send(url: string, init: RequestInit): Promise<Response> {
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch (error) {
-    throw new GoogleError("unavailable", "Sem resposta do Google.", error);
+    throw new GoogleError("unavailable", "Sem resposta do Google.", {
+      cause: error,
+    });
+  }
+}
+
+/** Lê o corpo de uma resposta de sucesso; cortado ou ilegível conta como falha. */
+async function readJson<Body>(response: Response): Promise<Body> {
+  try {
+    return await response.json();
+  } catch (error) {
+    throw new GoogleError("unavailable", "Resposta ilegível do Google.", {
+      cause: error,
+    });
   }
 }
 
@@ -162,12 +187,12 @@ async function requestTokens(
     );
   }
 
-  const body: {
+  const body = await readJson<{
     access_token: string;
     expires_in: number;
     refresh_token?: string;
     scope?: string;
-  } = await response.json();
+  }>(response);
 
   return {
     accessToken: body.access_token,
@@ -221,11 +246,23 @@ async function gmailRequest<Body>(
     headers: { Authorization: `Bearer ${accessToken}` },
   });
 
-  if (response.ok) return response.json();
+  if (response.ok) return readJson(response);
 
-  const body: { error?: { status?: string; errors?: { reason?: string }[] } } =
-    await response.json().catch(() => ({}));
-  const reasons = body.error?.errors?.map(({ reason }) => reason) ?? [];
+  const body: {
+    error?: {
+      status?: string;
+      errors?: { reason?: string }[];
+      details?: { reason?: string }[];
+    };
+  } = await response.json().catch(() => ({}));
+  const reasons = [
+    ...(body.error?.errors ?? []),
+    ...(body.error?.details ?? []),
+  ]
+    .map(({ reason }) => reason)
+    .filter((reason): reason is string => typeof reason === "string");
+  const hasReason = (pattern: RegExp) =>
+    reasons.some((reason) => pattern.test(reason));
 
   if (response.status === 401) {
     throw new GoogleError(
@@ -233,15 +270,30 @@ async function gmailRequest<Body>(
       "O Google recusou o token de acesso.",
     );
   }
+  // Cota: vem como 429 ou como 403 (`rateLimitExceeded`, `dailyLimitExceeded`,
+  // `quotaExceeded`).
   if (
     response.status === 429 ||
     body.error?.status === "RESOURCE_EXHAUSTED" ||
-    reasons.some((reason) => reason?.toLowerCase().includes("ratelimit"))
+    hasReason(/limit|quota/i)
   ) {
     throw new GoogleError("rate_limited", "Cota da API do Gmail atingida.");
   }
   if (response.status === 403) {
-    throw new GoogleError("forbidden", "O acesso ao Gmail não foi permitido.");
+    if (hasReason(/^(accessNotConfigured|SERVICE_DISABLED)$/)) {
+      throw new GoogleError(
+        "api_disabled",
+        "A API do Gmail não está ativada no projeto do Google Cloud.",
+      );
+    }
+    if (
+      hasReason(/^(insufficientPermissions|ACCESS_TOKEN_SCOPE_INSUFFICIENT)$/)
+    ) {
+      throw new GoogleError("forbidden", "Falta a permissão de ler o Gmail.");
+    }
+    throw new GoogleError("refused", "O Google recusou o acesso ao Gmail.", {
+      reason: reasons.find((reason) => /^[\w.-]{1,60}$/.test(reason)),
+    });
   }
   throw new GoogleError(
     "unavailable",

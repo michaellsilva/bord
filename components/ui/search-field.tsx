@@ -24,13 +24,18 @@ export default function SearchField({
 }) {
   const inputId = useId();
   const [text, setText] = useState(value);
-  // A última busca que este campo viu ou pediu. Quando `value` chega diferente
-  // dela, a mudança veio de fora e o texto digitado é substituído.
-  const [knownValue, setKnownValue] = useState(value);
+  // `value` chega depois do pedido (a URL é atualizada em uma transição). O
+  // texto só é substituído quando `value` muda para algo que este campo não
+  // pediu: aí a mudança veio de fora.
+  const [previousValue, setPreviousValue] = useState(value);
+  const [requestedValue, setRequestedValue] = useState(value);
 
-  if (value !== knownValue) {
-    setKnownValue(value);
-    setText(value);
+  if (value !== previousValue) {
+    setPreviousValue(value);
+    if (value !== requestedValue) {
+      setRequestedValue(value);
+      setText(value);
+    }
   }
 
   useEffect(() => {
@@ -38,7 +43,7 @@ export default function SearchField({
     if (search === value) return;
 
     const timer = setTimeout(() => {
-      setKnownValue(search);
+      setRequestedValue(search);
       onSearch(search);
     }, DEBOUNCE_MS);
     return () => clearTimeout(timer);

@@ -92,3 +92,11 @@ Use `app/api/v1/status/route.ts` e `app/api/v1/boards/` como referência.
 - Server Components por padrão; `"use client"` só no componente que precisa.
 - Busca de dados no cliente com SWR e `lib/api-client.ts` (`fetchJson`,
   `sendJson`), que transforma o contrato de erro da API em `ApiError`.
+- Filtro de lista mora na URL: use `components/ui/filter-link.tsx` e
+  `components/ui/search-field.tsx`, como nas páginas do GitHub e do Gmail.
+- Módulo que copia dados de uma conta externa segue o GitHub e o Gmail: o model
+  tem `syncAll()`, a rota é `POST /api/v1/<serviço>/sync`, a tela sincroniza
+  com `lib/use-auto-sync.ts` e mostra o resultado com
+  `components/panel/sync-status.tsx`.
+- Módulo novo também entra nos números do Início (`models/summary.ts`) e na
+  busca global (`models/search.ts`, `components/search/global-search.tsx`).

@@ -11,6 +11,7 @@ beforeAll(async () => {
       "trabalho@empresa.com": {},
       "sem-permissao@gmail.com": { grantedScope: "openid" },
       "sem-refresh@gmail.com": { omitRefreshToken: true },
+      "api-desativada@gmail.com": { gmailBehavior: "api_disabled" },
     },
   });
 });
@@ -146,6 +147,16 @@ describe("GET /api/v1/connections/google/callback", () => {
 
         expect(Object.fromEntries(flow.destination.searchParams)).toEqual({
           google_error: "no_refresh_token",
+        });
+      });
+
+      test("When the Gmail API is disabled in the Cloud project", async () => {
+        const flow = await orchestrator.runGoogleAuthorization({
+          consentAs: "api-desativada@gmail.com",
+        });
+
+        expect(Object.fromEntries(flow.destination.searchParams)).toEqual({
+          google_error: "api_disabled",
         });
       });
 

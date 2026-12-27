@@ -17,6 +17,11 @@ export type FakeGmailMessage = {
   date: string;
   snippet: string;
   unread?: boolean;
+  /**
+   * Rótulos da mensagem. Padrão: `INBOX`, mais `UNREAD` se `unread`. Serve para
+   * respostas enviadas (`SENT`) e rascunhos (`DRAFT`) dentro da conversa.
+   */
+  labels?: string[];
 };
 
 export type FakeGmailThread = {
@@ -33,7 +38,20 @@ export type FakeGoogleAccount = {
   omitRefreshToken?: boolean;
   /** O usuário removeu o acesso do app: renovar falha com `invalid_grant`. */
   revoked?: boolean;
-  gmailBehavior?: "ok" | "rate_limited" | "server_error";
+  gmailBehavior?:
+    | "ok"
+    | "rate_limited"
+    | "server_error"
+    /** A API do Gmail não foi ativada no projeto do Google Cloud. */
+    | "api_disabled"
+    /** O token não tem o escopo do Gmail. */
+    | "insufficient_scope"
+    /** Cota diária, que o Google devolve como 403. */
+    | "daily_limit"
+    /** Recusa por política do domínio (Workspace). */
+    | "refused"
+    /** Resposta 200 cortada no meio. */
+    | "broken_body";
 };
 
 export type FakeGoogleState = {
@@ -261,6 +279,50 @@ export async function startGoogleServer(
       if (account.gmailBehavior === "server_error") {
         return send(503, { error: { code: 503, status: "UNAVAILABLE" } });
       }
+      if (account.gmailBehavior === "api_disabled") {
+        return send(403, {
+          error: {
+            code: 403,
+            message:
+              "Gmail API has not been used in project 1 before or it is disabled.",
+            status: "PERMISSION_DENIED",
+            errors: [{ domain: "usageLimits", reason: "accessNotConfigured" }],
+            details: [{ reason: "SERVICE_DISABLED" }],
+          },
+        });
+      }
+      if (account.gmailBehavior === "insufficient_scope") {
+        return send(403, {
+          error: {
+            code: 403,
+            message: "Request had insufficient authentication scopes.",
+            status: "PERMISSION_DENIED",
+            errors: [{ domain: "global", reason: "insufficientPermissions" }],
+            details: [{ reason: "ACCESS_TOKEN_SCOPE_INSUFFICIENT" }],
+          },
+        });
+      }
+      if (account.gmailBehavior === "daily_limit") {
+        return send(403, {
+          error: {
+            code: 403,
+            errors: [{ domain: "usageLimits", reason: "dailyLimitExceeded" }],
+          },
+        });
+      }
+      if (account.gmailBehavior === "refused") {
+        return send(403, {
+          error: {
+            code: 403,
+            status: "PERMISSION_DENIED",
+            errors: [{ domain: "global", reason: "domainPolicy" }],
+          },
+        });
+      }
+      if (account.gmailBehavior === "broken_body") {
+        response.writeHead(200, JSON_HEADERS);
+        return response.end('{"threads": [');
+      }
 
       const threads = [...(account.threads ?? [])].sort(
         (a, b) => latestDate(b) - latestDate(a),
@@ -309,7 +371,10 @@ export async function startGoogleServer(
           messages: thread.messages.map((message) => ({
             id: message.id,
             threadId: thread.id,
-            labelIds: ["INBOX", ...(message.unread ? ["UNREAD"] : [])],
+            labelIds: message.labels ?? [
+              "INBOX",
+              ...(message.unread ? ["UNREAD"] : []),
+            ],
             snippet: message.snippet,
             internalDate: String(Date.parse(message.date)),
             payload: {

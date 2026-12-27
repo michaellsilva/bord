@@ -178,7 +178,7 @@ describe("GET /api/v1/search", () => {
               account_name: ANA,
               is_unread: false,
               last_message_at: "2026-12-22T10:00:00.000Z",
-              url: "https://mail.google.com/mail/?authuser=ana%40gmail.com#inbox/t2",
+              url: "https://mail.google.com/mail/?authuser=ana%40gmail.com#all/t2",
             },
             {
               id: responseBody.threads[1].id,
@@ -188,7 +188,7 @@ describe("GET /api/v1/search", () => {
               account_name: ANA,
               is_unread: true,
               last_message_at: "2026-12-21T10:00:00.000Z",
-              url: "https://mail.google.com/mail/?authuser=ana%40gmail.com#inbox/t1",
+              url: "https://mail.google.com/mail/?authuser=ana%40gmail.com#all/t1",
             },
           ],
         });
