@@ -71,7 +71,7 @@ class Autosaver<Value> {
 
   private schedule() {
     clearTimeout(this.timer);
-    this.timer = setTimeout(this.flush, DEBOUNCE_MS);
+    this.timer = setTimeout(() => void this.flush(), DEBOUNCE_MS);
   }
 }
 

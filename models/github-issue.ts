@@ -194,7 +194,10 @@ async function findAll(input: unknown = {}): Promise<GitHubIssueList> {
 const globalForSync = globalThis as typeof globalThis & {
   bordGitHubSyncs?: Map<string, Promise<GitHubSyncResult>>;
 };
-const runningSyncs = (globalForSync.bordGitHubSyncs ??= new Map());
+const runningSyncs = (globalForSync.bordGitHubSyncs ??= new Map<
+  string,
+  Promise<GitHubSyncResult>
+>());
 
 /** Sincroniza todas as contas do GitHub conectadas, uma depois da outra. */
 async function syncAll(): Promise<GitHubSyncResult[]> {

@@ -152,7 +152,10 @@ async function findAll(input: unknown = {}): Promise<GmailThreadList> {
 const globalForSync = globalThis as typeof globalThis & {
   bordGmailSyncs?: Map<string, Promise<GmailSyncResult>>;
 };
-const runningSyncs = (globalForSync.bordGmailSyncs ??= new Map());
+const runningSyncs = (globalForSync.bordGmailSyncs ??= new Map<
+  string,
+  Promise<GmailSyncResult>
+>());
 
 /** Sincroniza a caixa de entrada de todas as contas do Google conectadas. */
 async function syncAll(): Promise<GmailSyncResult[]> {
@@ -323,7 +326,7 @@ async function mapWithConcurrency<Item, Result>(
   concurrency: number,
   task: (item: Item) => Promise<Result>,
 ): Promise<Result[]> {
-  const results: Result[] = new Array(items.length);
+  const results = new Array<Result>(items.length);
   let next = 0;
 
   async function worker() {
@@ -398,6 +401,7 @@ function toStoredThread(thread: GmailThread): StoredThread | null {
  * especial, não é aceito pelo Postgres e derrubaria a sincronização inteira.
  */
 function cleanText(text: string): string {
+  // eslint-disable-next-line no-control-regex -- tirar esses caracteres é o objetivo
   return text.replace(/[\u0000-\u001F\u007F]+/g, " ").trim();
 }
 

@@ -147,7 +147,7 @@ async function send(url: string, init: RequestInit): Promise<Response> {
 /** Lê o corpo de uma resposta de sucesso; cortado ou ilegível conta como falha. */
 async function readJson<Body>(response: Response): Promise<Body> {
   try {
-    return await response.json();
+    return (await response.json()) as Body;
   } catch (error) {
     throw new GoogleError("unavailable", "Resposta ilegível do Google.", {
       cause: error,
@@ -170,7 +170,9 @@ async function requestTokens(
   });
 
   if (!response.ok) {
-    const body: { error?: string } = await response.json().catch(() => ({}));
+    const body = (await response.json().catch(() => ({}))) as {
+      error?: string;
+    };
 
     if (body.error === "invalid_grant") {
       throw new GoogleError("invalid_grant", "A autorização não vale mais.");
@@ -248,13 +250,13 @@ async function gmailRequest<Body>(
 
   if (response.ok) return readJson(response);
 
-  const body: {
+  const body = (await response.json().catch(() => ({}))) as {
     error?: {
       status?: string;
       errors?: { reason?: string }[];
       details?: { reason?: string }[];
     };
-  } = await response.json().catch(() => ({}));
+  };
   const reasons = [
     ...(body.error?.errors ?? []),
     ...(body.error?.details ?? []),

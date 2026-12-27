@@ -111,7 +111,7 @@ async function getCredentials<Credentials>(id: string): Promise<Credentials> {
   try {
     return JSON.parse(
       encryption.decrypt(row.credentials, toContext(row.provider)),
-    );
+    ) as Credentials;
   } catch (error) {
     if (error instanceof ServiceError) throw error;
 

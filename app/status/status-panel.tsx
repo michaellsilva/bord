@@ -41,13 +41,13 @@ async function fetchStatus(url: string): Promise<Status> {
   }
 
   if (!response.ok) {
-    const errorBody: ErrorResponseBody | null = await response
+    const errorBody = (await response
       .json()
-      .catch(() => null);
+      .catch(() => null)) as ErrorResponseBody | null;
     throw new StatusRequestError(errorBody ?? UNREACHABLE_SERVER);
   }
 
-  return response.json();
+  return (await response.json()) as Status;
 }
 
 const swrOptions: SWRConfiguration<Status, StatusRequestError> = {
@@ -56,7 +56,7 @@ const swrOptions: SWRConfiguration<Status, StatusRequestError> = {
   // espera exponencial. Aqui a nova tentativa mantém o mesmo ritmo do polling,
   // para a página perceber logo que o serviço voltou.
   onErrorRetry: (_error, _key, _config, revalidate, options) => {
-    setTimeout(() => revalidate(options), REFRESH_INTERVAL_MS);
+    setTimeout(() => void revalidate(options), REFRESH_INTERVAL_MS);
   },
 };
 

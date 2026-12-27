@@ -16,7 +16,7 @@ export const { GET, POST, PUT, PATCH, DELETE, OPTIONS } =
  * (um link, não um `fetch`): responde com um redirecionamento para a tela de
  * consentimento e não altera nada no bord.
  */
-async function getHandler(request: NextRequest) {
+function getHandler(request: NextRequest) {
   const origin = getRequestOrigin(request);
   const loginHint = z
     .email()

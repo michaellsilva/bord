@@ -57,7 +57,7 @@ export default function BoardCanvas({
     async () => ({
       elements:
         initialDocument.elements as unknown as ExcalidrawInitialDataState["elements"],
-      appState: initialDocument.appState as Partial<AppState>,
+      appState: initialDocument.appState,
       files: Object.fromEntries(
         (await loadFiles()).map((file) => [file.id, file]),
       ),
@@ -88,9 +88,7 @@ export default function BoardCanvas({
 
     onDocumentChange(
       {
-        elements: elements.filter(
-          (element) => !element.isDeleted,
-        ) as unknown as BoardDocument["elements"],
+        elements: elements.filter((element) => !element.isDeleted),
         appState: {
           viewBackgroundColor: appState.viewBackgroundColor,
           scrollX: appState.scrollX,

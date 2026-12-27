@@ -34,15 +34,15 @@ export async function fetchJson<Data>(
   }
 
   if (!response.ok) {
-    const errorBody: ErrorResponseBody | null = await response
+    const errorBody = (await response
       .json()
-      .catch(() => null);
+      .catch(() => null)) as ErrorResponseBody | null;
     throw new ApiError(
       errorBody ?? { ...UNREACHABLE_SERVER, status_code: response.status },
     );
   }
 
-  return response.json();
+  return (await response.json()) as Data;
 }
 
 /** Envia um corpo JSON com o método informado. */
