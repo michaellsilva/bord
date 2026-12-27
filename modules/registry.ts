@@ -50,7 +50,7 @@ export const MODULES: readonly BordModule[] = [
     description: "Suas caixas de entrada reunidas em uma só.",
     href: "/gmail",
     icon: Mail,
-    available: false,
+    available: true,
     planned: [
       "Várias contas em uma caixa unificada",
       "Não lidas primeiro",

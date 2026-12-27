@@ -24,15 +24,15 @@ Como referência, montar a base do projeto (status, testes e CI local) foi um M.
 
 ## Resumo
 
-| Marco | Entrega                                   | Issues  | Tamanhos   | Precisa de você                |
-| ----- | ----------------------------------------- | ------- | ---------- | ------------------------------ |
-| M0    | Fundação: status, testes, CI local        | —       | —          | Feito                          |
-| M1    | Base do painel: migrations e navegação    | #1, #2  | P, M       | Feito                          |
-| M2    | Quadros no estilo do Miro                 | #3–#6   | M, M, M, P | Feito (D1: Excalidraw)         |
-| M3    | GitHub: suas issues                       | #7–#10  | M, P, M, M | Feito; falta colar o seu token |
-| M4    | Gmail: suas caixas de entrada             | #11–#14 | P, G, G, M | Credenciais do Google (#11)    |
-| M5    | Tudo em um só lugar: resumo e busca       | #15–#16 | M, M       | Decisão D3                     |
-| M6    | Fora do localhost: login, backup e deploy | —       | A estimar  | Decidir quando publicar        |
+| Marco | Entrega                                   | Issues  | Tamanhos   | Precisa de você                              |
+| ----- | ----------------------------------------- | ------- | ---------- | -------------------------------------------- |
+| M0    | Fundação: status, testes, CI local        | —       | —          | Feito                                        |
+| M1    | Base do painel: migrations e navegação    | #1, #2  | P, M       | Feito                                        |
+| M2    | Quadros no estilo do Miro                 | #3–#6   | M, M, M, P | Feito (D1: Excalidraw)                       |
+| M3    | GitHub: suas issues                       | #7–#10  | M, P, M, M | Feito; falta colar o seu token               |
+| M4    | Gmail: suas caixas de entrada             | #11–#14 | P, G, G, M | Feito; falta você criar as credenciais (#11) |
+| M5    | Tudo em um só lugar: resumo e busca       | #15–#16 | M, M       | Decisão D3                                   |
+| M6    | Fora do localhost: login, backup e deploy | —       | A estimar  | Decidir quando publicar                      |
 
 São 16 issues até o M5: 4 pequenas, 10 médias e 2 grandes.
 
@@ -286,7 +286,7 @@ verificação e a expiração de 7 dias, mas só aceita a conta dona do projeto.
 
 - **Tamanho:** G
 - **Depende de:** #12
-- **Situação:** Feito (falta a sincronização automática, que vem na #14)
+- **Situação:** Feito
 
 - [x] Conversas da caixa de entrada de cada conta: remetente, assunto, trecho,
       data e se foi lida
@@ -294,7 +294,8 @@ verificação e a expiração de 7 dias, mas só aceita a conta dona do projeto.
 - [x] Sincronização manual (`POST /api/v1/gmail/sync`), respeitando as cotas da
       API: só as 50 conversas mais recentes de cada conta, baixando de novo
       apenas as que mudaram, cinco por vez
-- [ ] Sincronização automática: é a página do Gmail que dispara, chega com a #14
+- [x] Sincronização automática a cada 5 minutos, enquanto o painel está aberto
+      (entrou com a página, na #14)
 - [x] Testes de integração contra um serviço local que responde como a API do
       Gmail
 
@@ -302,15 +303,20 @@ verificação e a expiração de 7 dias, mas só aceita a conta dona do projeto.
 
 - **Tamanho:** M
 - **Depende de:** #13
-- **Situação:** A fazer
+- **Situação:** Feito
 
-- [ ] Caixa unificada, com filtro por conta e não lidas primeiro
-- [ ] Cada conversa abre no Gmail, na conta certa
-- [ ] Cartão no Início com as não lidas por conta
-- [ ] Nesta versão o corpo do e-mail não é exibido, só o trecho
+- [x] Caixa unificada, com filtro por conta e não lidas primeiro
+- [x] Cada conversa abre no Gmail, na conta certa
+- [x] Cartão no Início com as não lidas por conta
+- [x] Nesta versão o corpo do e-mail não é exibido, só o trecho
 
 Fica para depois: marcar como lido e arquivar pelo bord (exige permissão de
 escrita, `gmail.modify`).
+
+Ainda não foi testado com uma conta do Google de verdade: tudo foi conferido
+contra o serviço local dos testes. Ao conectar a primeira conta, vale conferir
+se o link de cada conversa abre no Gmail na conta certa (o endereço usado é
+`https://mail.google.com/mail/?authuser=<e-mail>#inbox/<id da conversa>`).
 
 ## M5. Tudo em um só lugar
 

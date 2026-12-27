@@ -418,7 +418,7 @@ function toItem(row: ThreadRow): GmailThreadItem {
   return {
     ...row,
     last_message_at: row.last_message_at.toISOString(),
-    url: `https://mail.google.com/mail/?authuser=${encodeURIComponent(row.account_name)}#inbox/${row.thread_id}`,
+    url: `https://mail.google.com/mail/?authuser=${encodeURIComponent(row.account_name)}#inbox/${encodeURIComponent(row.thread_id)}`,
   };
 }
 

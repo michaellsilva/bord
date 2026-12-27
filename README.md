@@ -11,7 +11,9 @@ imagens. O plano completo, com marcos, issues e tamanhos, está em
 Os quadros já funcionam: dá para criar, desenhar e colar imagens, e tudo é salvo
 sozinho. O GitHub também: depois de conectar a conta, as issues e os pull
 requests abertos aparecem no painel e são sincronizados a cada 5 minutos
-enquanto ele está aberto. O Gmail ainda está em construção.
+enquanto ele está aberto. O Gmail funciona do mesmo jeito: as caixas de entrada
+das contas conectadas aparecem reunidas, com as não lidas primeiro, e cada
+conversa abre no Gmail.
 
 | Rota             | O que é                                                    |
 | ---------------- | ---------------------------------------------------------- |
@@ -19,7 +21,7 @@ enquanto ele está aberto. O Gmail ainda está em construção.
 | `/boards`        | Lista de quadros                                           |
 | `/boards/[id]`   | Um quadro, com salvamento automático                       |
 | `/github`        | Issues e pull requests abertos que envolvem você           |
-| `/gmail`         | Caixas de entrada do Gmail (em construção)                 |
+| `/gmail`         | Caixas de entrada do Gmail, reunidas                       |
 | `/connections`   | Contas conectadas (GitHub e Google)                        |
 | `/status`        | Página de status, atualizada a cada 2 segundos             |
 | `/api/v1/status` | Endpoint que informa a situação do banco de dados          |

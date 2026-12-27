@@ -163,6 +163,34 @@ describe("GET /api/v1/gmail/threads", () => {
       });
     });
 
+    describe("Limiting the list", () => {
+      test("With a limit, the totals still count everything", async () => {
+        const response = await getThreads("?unread=true&limit=1");
+        expect(response.status).toBe(200);
+
+        const responseBody = await response.json();
+
+        expect(subjects(responseBody)).toEqual(["Convite de aniversário"]);
+        expect(
+          responseBody.counts.map(({ unread }: { unread: number }) => unread),
+        ).toEqual([1, 1]);
+      });
+
+      test("With a limit above the maximum", async () => {
+        const response = await getThreads("?limit=501");
+        expect(response.status).toBe(400);
+
+        const responseBody = await response.json();
+
+        expect(responseBody).toEqual({
+          name: "ValidationError",
+          message: "O limite pode ser de no máximo 500.",
+          action: "Ajuste os dados enviados e tente novamente.",
+          status_code: 400,
+        });
+      });
+    });
+
     describe("Sending invalid filters", () => {
       test("With an account that is not a connection id", async () => {
         const response = await getThreads("?account=ana");
