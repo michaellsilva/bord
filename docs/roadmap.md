@@ -140,13 +140,13 @@ Um quadro infinito para desenhar e colar imagens. Depende da decisão D1.
 
 - **Tamanho:** M
 - **Depende de:** #1, #3
-- **Situação:** A fazer
+- **Situação:** Feito
 
-- [ ] Tabela `boards`
-- [ ] `GET` e `POST /api/v1/boards`; `GET`, `PATCH` e `DELETE /api/v1/boards/[id]`
-- [ ] Salvamento automático, com indicação de "Salvando…" e "Salvo"
-- [ ] Recarregar a página mantém o desenho
-- [ ] Testes de integração de cada endpoint, incluindo quadro inexistente (404)
+- [x] Tabela `boards`
+- [x] `GET` e `POST /api/v1/boards`; `GET`, `PATCH` e `DELETE /api/v1/boards/[id]`
+- [x] Salvamento automático, com indicação de "Salvando…" e "Salvo"
+- [x] Recarregar a página mantém o desenho
+- [x] Testes de integração de cada endpoint, incluindo quadro inexistente (404)
       e dados inválidos (400)
 
 ### #5 Imagens com copiar e colar

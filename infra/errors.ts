@@ -78,3 +78,37 @@ export class MethodNotAllowedError extends PublicError {
     });
   }
 }
+
+export class ValidationError extends PublicError {
+  constructor({
+    cause,
+    message,
+    action,
+  }: { cause?: unknown; message?: string; action?: string } = {}) {
+    super({
+      name: "ValidationError",
+      message: message ?? "Um erro de validação ocorreu.",
+      action: action ?? "Ajuste os dados enviados e tente novamente.",
+      statusCode: 400,
+      cause,
+    });
+  }
+}
+
+export class NotFoundError extends PublicError {
+  constructor({
+    cause,
+    message,
+    action,
+  }: { cause?: unknown; message?: string; action?: string } = {}) {
+    super({
+      name: "NotFoundError",
+      message: message ?? "Não foi possível encontrar este recurso no sistema.",
+      action:
+        action ??
+        "Verifique se os parâmetros enviados na consulta estão certos.",
+      statusCode: 404,
+      cause,
+    });
+  }
+}

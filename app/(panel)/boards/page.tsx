@@ -1,21 +1,22 @@
 import type { Metadata } from "next";
-import BoardCanvasLoader from "@/components/boards/board-canvas-loader";
+import BoardList from "@/components/boards/board-list";
+import PageContainer from "@/components/panel/page-container";
 
 export const metadata: Metadata = { title: "Quadros" };
 
 export default function BoardsPage() {
   return (
-    <div className="flex h-full flex-col">
-      <header className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-zinc-200 px-6 py-3 dark:border-zinc-800">
-        <h1 className="text-lg font-semibold tracking-tight">Quadros</h1>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          Rascunho: este quadro ainda não é salvo.
-        </p>
-      </header>
+    <PageContainer>
+      <div className="flex flex-col gap-8">
+        <header className="flex flex-col gap-2">
+          <h1 className="text-3xl font-semibold tracking-tight">Quadros</h1>
+          <p className="text-pretty text-zinc-600 dark:text-zinc-400">
+            Quadros livres para desenhar e colar imagens.
+          </p>
+        </header>
 
-      <div className="min-h-0 flex-1">
-        <BoardCanvasLoader />
+        <BoardList />
       </div>
-    </div>
+    </PageContainer>
   );
 }

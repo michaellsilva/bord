@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { Client, type QueryResult, type QueryResultRow } from "pg";
+import type { Board } from "@/models/board";
 import {
   COMPOSE_FILE,
   DATABASE_URL,
@@ -110,6 +111,19 @@ async function clearDatabase(): Promise<void> {
   await query(`TRUNCATE TABLE ${tableNames} RESTART IDENTITY CASCADE;`);
 }
 
+/** Cria um quadro pela API e devolve o corpo da resposta. */
+async function createBoard(input: { name?: string } = {}): Promise<Board> {
+  const response = await fetch(`${WEB_SERVER_URL}/api/v1/boards`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  if (response.status !== 201) {
+    throw new Error(`Não foi possível criar o quadro: HTTP ${response.status}`);
+  }
+  return response.json();
+}
+
 const orchestrator = {
   webServerUrl: WEB_SERVER_URL,
   waitForAllServices,
@@ -120,6 +134,7 @@ const orchestrator = {
   runPendingMigrations,
   query,
   clearDatabase,
+  createBoard,
 };
 
 export default orchestrator;

@@ -1,6 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import type { ComponentProps } from "react";
+import type BoardCanvasComponent from "./board-canvas";
 
 // O Excalidraw é pesado e depende de `window`: entra só nesta tela, no cliente.
 const BoardCanvas = dynamic(() => import("./board-canvas"), {
@@ -15,6 +17,8 @@ const BoardCanvas = dynamic(() => import("./board-canvas"), {
   ),
 });
 
-export default function BoardCanvasLoader() {
-  return <BoardCanvas />;
+export default function BoardCanvasLoader(
+  props: ComponentProps<typeof BoardCanvasComponent>,
+) {
+  return <BoardCanvas {...props} />;
 }
