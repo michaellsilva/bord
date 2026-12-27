@@ -1,14 +1,17 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Pencil } from "lucide-react";
 import Link from "next/link";
 import type { BinaryFiles } from "@excalidraw/excalidraw/types";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { buttonStyles } from "@/components/ui/button-styles";
 import { sendJson } from "@/lib/api-client";
 import type { Board, BoardDocument } from "@/models/board";
 import { BoardAssetStore } from "./board-asset-store";
 import BoardCanvasLoader from "./board-canvas-loader";
+import RenameBoardForm from "./rename-board-form";
 import { useAutosave, type AutosaveState } from "./use-autosave";
+import { useRenameToggle } from "./use-rename-toggle";
 
 type PendingSave = { document: BoardDocument; files: BinaryFiles };
 
@@ -21,6 +24,19 @@ const SAVE_LABEL: Record<AutosaveState, string> = {
 
 export default function BoardEditor({ board }: { board: Board }) {
   const [assets] = useState(() => new BoardAssetStore(board.id));
+  const [name, setName] = useState(board.name);
+  const renameButtonRef = useRef<HTMLButtonElement>(null);
+  const { isRenaming, openRename, closeRename } =
+    useRenameToggle(renameButtonRef);
+
+  async function renameBoard(newName: string) {
+    const updatedBoard = await sendJson<Board>(
+      `/api/v1/boards/${board.id}`,
+      "PATCH",
+      { name: newName },
+    );
+    setName(updatedBoard.name);
+  }
 
   // As imagens sobem antes do documento: o que foi salvo nunca aponta para
   // uma imagem que o servidor não tem.
@@ -54,9 +70,29 @@ export default function BoardEditor({ board }: { board: Board }) {
           Quadros
         </Link>
 
-        <h1 className="min-w-0 flex-1 truncate font-semibold tracking-tight">
-          {board.name}
-        </h1>
+        {isRenaming ? (
+          <RenameBoardForm
+            initialName={name}
+            onRename={renameBoard}
+            onClose={closeRename}
+          />
+        ) : (
+          <div className="flex min-w-0 flex-1 items-center gap-1">
+            <h1 className="min-w-0 truncate font-semibold tracking-tight">
+              {name}
+            </h1>
+            <button
+              ref={renameButtonRef}
+              type="button"
+              onClick={openRename}
+              aria-label="Renomear quadro"
+              title="Renomear"
+              className={`${buttonStyles("icon")} shrink-0`}
+            >
+              <Pencil aria-hidden="true" className="size-4" />
+            </button>
+          </div>
+        )}
 
         <div className="flex shrink-0 items-center gap-2 text-sm">
           <p

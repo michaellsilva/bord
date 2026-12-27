@@ -28,7 +28,7 @@ Como referência, montar a base do projeto (status, testes e CI local) foi um M.
 | ----- | ----------------------------------------- | ------- | ---------- | ------------------------------- |
 | M0    | Fundação: status, testes, CI local        | —       | —          | Feito                           |
 | M1    | Base do painel: migrations e navegação    | #1, #2  | P, M       | Feito                           |
-| M2    | Quadros no estilo do Miro                 | #3–#6   | M, M, M, P | Decisão D1                      |
+| M2    | Quadros no estilo do Miro                 | #3–#6   | M, M, M, P | Feito (D1: Excalidraw)          |
 | M3    | GitHub: suas issues                       | #7–#10  | M, P, M, M | Um token do GitHub              |
 | M4    | Gmail: suas caixas de entrada             | #11–#14 | P, G, G, M | Decisão D2 e credenciais Google |
 | M5    | Tudo em um só lugar: resumo e busca       | #15–#16 | M, M       | Decisão D3                      |
@@ -36,7 +36,7 @@ Como referência, montar a base do projeto (status, testes e CI local) foi um M.
 
 São 16 issues até o M5: 4 pequenas, 10 médias e 2 grandes.
 
-**Ordem sugerida:** M2, M3, M4 e M5; o M1 já está pronto. Os quadros vêm
+**Ordem sugerida:** M2, M3, M4 e M5; o M1 e o M2 já estão prontos. Os quadros vêm
 primeiro porque não dependem de nenhum serviço externo e já servem para o dia a
 dia. O Gmail fica por último entre as integrações por ser a mais complexa; as
 credenciais do Google (#11) podem ser criadas em paralelo, a qualquer momento.
@@ -62,6 +62,11 @@ imagens) e não cria dependência de licença no dia em que o bord sair do
 tldraw é a alternativa. Fontes:
 [licença do tldraw](https://tldraw.dev/sdk-features/license-key) e
 [licença hobby](https://tldraw.dev/get-a-license/hobby).
+
+**Situação: adotado o Excalidraw.** O M2 foi construído com ele, seguindo a
+recomendação acima, sem a sua confirmação. Trocar pelo tldraw depois significa
+refazer o editor (#3 a #5); a lista, a API e o armazenamento das imagens seriam
+reaproveitados.
 
 ### D2. Como ler o Gmail
 
@@ -167,11 +172,11 @@ Um quadro infinito para desenhar e colar imagens. Depende da decisão D1.
 
 - **Tamanho:** P
 - **Depende de:** #4
-- **Situação:** A fazer
+- **Situação:** Feito
 
-- [ ] Página com os quadros, do mais recente para o mais antigo
-- [ ] Criar, renomear e excluir (com confirmação)
-- [ ] Cartão no Início com os quadros recentes
+- [x] Página com os quadros, do mais recente para o mais antigo
+- [x] Criar, renomear e excluir (com confirmação)
+- [x] Cartão no Início com os quadros recentes
 
 ## M3. GitHub
 

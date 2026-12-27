@@ -24,7 +24,7 @@ export const MODULES: readonly BordModule[] = [
     description: "Quadros livres para desenhar e colar imagens.",
     href: "/boards",
     icon: Shapes,
-    available: false,
+    available: true,
     planned: [
       "Desenho livre, formas, texto e setas em um quadro infinito",
       "Imagens com copiar e colar",

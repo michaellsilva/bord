@@ -1,24 +1,32 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import useSWR from "swr";
+import { buttonStyles } from "@/components/ui/button-styles";
+import ConfirmDialog from "@/components/ui/confirm-dialog";
 import { ApiError, fetchJson, sendJson } from "@/lib/api-client";
 import { formatRelativeTime } from "@/lib/format";
 import type { Board, BoardSummary } from "@/models/board";
+import RenameBoardForm from "./rename-board-form";
+import { useRenameToggle } from "./use-rename-toggle";
 
 export const BOARDS_ENDPOINT = "/api/v1/boards";
 
 export default function BoardList() {
   const router = useRouter();
-  const { data: boards, error } = useSWR<BoardSummary[], ApiError>(
-    BOARDS_ENDPOINT,
-    fetchJson,
-  );
+  const {
+    data: boards,
+    error,
+    mutate,
+  } = useSWR<BoardSummary[], ApiError>(BOARDS_ENDPOINT, fetchJson);
   const [isCreating, setIsCreating] = useState(false);
   const [createError, setCreateError] = useState<ApiError | null>(null);
+  const [boardToDelete, setBoardToDelete] = useState<BoardSummary | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   async function createBoard() {
     setIsCreating(true);
@@ -33,6 +41,38 @@ export default function BoardList() {
     }
   }
 
+  async function renameBoard(board: BoardSummary, name: string) {
+    await sendJson(`${BOARDS_ENDPOINT}/${board.id}`, "PATCH", { name });
+    await mutate();
+  }
+
+  async function deleteBoard() {
+    if (!boardToDelete) return;
+
+    setIsDeleting(true);
+    setDeleteError(null);
+
+    try {
+      await sendJson(`${BOARDS_ENDPOINT}/${boardToDelete.id}`, "DELETE");
+    } catch (caughtError) {
+      setDeleteError(`${(caughtError as ApiError).message}`);
+      setIsDeleting(false);
+      return;
+    }
+
+    await mutate(
+      (current) => current?.filter((board) => board.id !== boardToDelete.id),
+      { revalidate: false },
+    );
+    setIsDeleting(false);
+    setBoardToDelete(null);
+  }
+
+  function closeDeleteDialog() {
+    setBoardToDelete(null);
+    setDeleteError(null);
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-3">
@@ -40,7 +80,7 @@ export default function BoardList() {
           type="button"
           onClick={createBoard}
           disabled={isCreating}
-          className="inline-flex items-center gap-2 rounded-md bg-foreground px-3.5 py-2 text-sm font-medium text-background hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-60"
+          className={buttonStyles("primary")}
         >
           <Plus aria-hidden="true" className="size-4" />
           {isCreating ? "Criando…" : "Novo quadro"}
@@ -68,20 +108,89 @@ export default function BoardList() {
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {boards.map((board) => (
-            <li key={board.id}>
-              <Link
-                href={`/boards/${board.id}`}
-                className="flex h-full flex-col gap-1.5 rounded-xl border border-zinc-200 p-5 hover:border-zinc-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current dark:border-zinc-800 dark:hover:border-zinc-600"
-              >
-                <span className="font-medium break-words">{board.name}</span>
-                <span className="text-sm text-zinc-500 dark:text-zinc-400">
-                  Editado {formatRelativeTime(board.updated_at)}
-                </span>
-              </Link>
-            </li>
+            <BoardCard
+              key={board.id}
+              board={board}
+              onRename={(name) => renameBoard(board, name)}
+              onDelete={() => setBoardToDelete(board)}
+            />
           ))}
         </ul>
       )}
+
+      <ConfirmDialog
+        open={boardToDelete !== null}
+        title="Excluir quadro?"
+        confirmLabel="Excluir"
+        confirmingLabel="Excluindo…"
+        isConfirming={isDeleting}
+        error={deleteError}
+        onConfirm={deleteBoard}
+        onCancel={closeDeleteDialog}
+      >
+        O quadro “{boardToDelete?.name}” e as imagens dele serão apagados. Esta
+        ação não pode ser desfeita.
+      </ConfirmDialog>
     </div>
+  );
+}
+
+type BoardCardProps = {
+  board: BoardSummary;
+  onRename: (name: string) => Promise<void>;
+  onDelete: () => void;
+};
+
+function BoardCard({ board, onRename, onDelete }: BoardCardProps) {
+  const renameButtonRef = useRef<HTMLButtonElement>(null);
+  const { isRenaming, openRename, closeRename } =
+    useRenameToggle(renameButtonRef);
+
+  return (
+    <li className="flex h-full flex-col rounded-xl border border-zinc-200 hover:border-zinc-400 dark:border-zinc-800 dark:hover:border-zinc-600">
+      {isRenaming ? (
+        <div className="flex flex-1 p-4">
+          <RenameBoardForm
+            initialName={board.name}
+            onRename={onRename}
+            onClose={closeRename}
+          />
+        </div>
+      ) : (
+        <>
+          <Link
+            href={`/boards/${board.id}`}
+            className="flex flex-1 flex-col gap-1.5 rounded-t-xl p-5 pb-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+          >
+            <span className="font-medium break-words">{board.name}</span>
+            <span className="text-sm text-zinc-500 dark:text-zinc-400">
+              Editado {formatRelativeTime(board.updated_at)}
+            </span>
+          </Link>
+
+          <div className="flex justify-end gap-1 px-3 pb-3">
+            <button
+              ref={renameButtonRef}
+              type="button"
+              onClick={openRename}
+              aria-label={`Renomear o quadro ${board.name}`}
+              title="Renomear"
+              className={buttonStyles("icon")}
+            >
+              <Pencil aria-hidden="true" className="size-4" />
+            </button>
+            <button
+              type="button"
+              onClick={onDelete}
+              aria-label={`Excluir o quadro ${board.name}`}
+              title="Excluir"
+              className={buttonStyles("icon")}
+            >
+              <Trash2 aria-hidden="true" className="size-4" />
+            </button>
+          </div>
+        </>
+      )}
+    </li>
   );
 }
