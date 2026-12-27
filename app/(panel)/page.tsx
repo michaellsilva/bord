@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import BoardsSummary from "@/components/boards/boards-summary";
+import GitHubSummary from "@/components/github/github-summary";
 import ModuleCard from "@/components/home/module-card";
 import PageContainer from "@/components/panel/page-container";
 import { MODULES, type BordModule } from "@/modules/registry";
@@ -7,6 +8,7 @@ import { MODULES, type BordModule } from "@/modules/registry";
 /** Resumo com dados de cada módulo que já funciona. */
 const SUMMARIES: Partial<Record<BordModule["id"], ReactNode>> = {
   boards: <BoardsSummary />,
+  github: <GitHubSummary />,
 };
 
 export default function HomePage() {

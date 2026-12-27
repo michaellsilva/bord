@@ -37,7 +37,7 @@ export const MODULES: readonly BordModule[] = [
     description: "As issues do seu usuário, sem abrir o GitHub.",
     href: "/github",
     icon: CircleDot,
-    available: false,
+    available: true,
     planned: [
       "Issues atribuídas a você, criadas por você e que mencionam você",
       "Filtro por repositório e busca por título",

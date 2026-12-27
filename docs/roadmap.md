@@ -29,14 +29,14 @@ Como referência, montar a base do projeto (status, testes e CI local) foi um M.
 | M0    | Fundação: status, testes, CI local        | —       | —          | Feito                           |
 | M1    | Base do painel: migrations e navegação    | #1, #2  | P, M       | Feito                           |
 | M2    | Quadros no estilo do Miro                 | #3–#6   | M, M, M, P | Feito (D1: Excalidraw)          |
-| M3    | GitHub: suas issues                       | #7–#10  | M, P, M, M | Um token do GitHub              |
+| M3    | GitHub: suas issues                       | #7–#10  | M, P, M, M | Feito; falta colar o seu token  |
 | M4    | Gmail: suas caixas de entrada             | #11–#14 | P, G, G, M | Decisão D2 e credenciais Google |
 | M5    | Tudo em um só lugar: resumo e busca       | #15–#16 | M, M       | Decisão D3                      |
 | M6    | Fora do localhost: login, backup e deploy | —       | A estimar  | Decidir quando publicar         |
 
 São 16 issues até o M5: 4 pequenas, 10 médias e 2 grandes.
 
-**Ordem sugerida:** M2, M3, M4 e M5; o M1 e o M2 já estão prontos. Os quadros vêm
+**Ordem sugerida:** M2, M3, M4 e M5; o M1, o M2 e o M3 já estão prontos. Os quadros vêm
 primeiro porque não dependem de nenhum serviço externo e já servem para o dia a
 dia. O Gmail fica por último entre as integrações por ser a mais complexa; as
 credenciais do Google (#11) podem ser criadas em paralelo, a qualquer momento.
@@ -235,14 +235,14 @@ do token inválido.
 
 - **Tamanho:** M
 - **Depende de:** #9
-- **Situação:** A fazer
+- **Situação:** Feito
 
-- [ ] Abas "Atribuídas a mim", "Criadas por mim" e "Menções"
-- [ ] Filtro por repositório e busca por título, refletidos na URL
-- [ ] Cada issue abre no GitHub
-- [ ] Sincronização automática enquanto o painel está aberto e botão para
+- [x] Abas "Atribuídas a mim", "Criadas por mim" e "Menções"
+- [x] Filtro por repositório e busca por título, refletidos na URL
+- [x] Cada issue abre no GitHub
+- [x] Sincronização automática enquanto o painel está aberto e botão para
       sincronizar na hora
-- [ ] Cartão no Início com a contagem e as mais recentes
+- [x] Cartão no Início com a contagem e as mais recentes
 
 ## M4. Gmail
 

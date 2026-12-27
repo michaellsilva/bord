@@ -9,14 +9,16 @@ imagens. O plano completo, com marcos, issues e tamanhos, está em
 [docs/roadmap.md](docs/roadmap.md).
 
 Os quadros já funcionam: dá para criar, desenhar e colar imagens, e tudo é salvo
-sozinho. GitHub e Gmail ainda estão em construção.
+sozinho. O GitHub também: depois de conectar a conta, as issues e os pull
+requests abertos aparecem no painel e são sincronizados a cada 5 minutos
+enquanto ele está aberto. O Gmail ainda está em construção.
 
 | Rota             | O que é                                                |
 | ---------------- | ------------------------------------------------------ |
 | `/`              | Início do painel, com um cartão por módulo             |
 | `/boards`        | Lista de quadros                                       |
 | `/boards/[id]`   | Um quadro, com salvamento automático                   |
-| `/github`        | Issues do GitHub (em construção)                       |
+| `/github`        | Issues e pull requests abertos que envolvem você       |
 | `/gmail`         | Caixas de entrada do Gmail (em construção)             |
 | `/connections`   | Contas conectadas (GitHub e Google)                    |
 | `/status`        | Página de status, atualizada a cada 2 segundos         |
