@@ -7,6 +7,7 @@ import { formatRelativeTime } from "@/lib/format";
 import type { BoardSummary } from "@/models/board";
 
 const RECENT_BOARDS = 3;
+const REFRESH_EVERY_MS = 60_000;
 
 const LINK_STYLES =
   "rounded-md underline decoration-zinc-400 underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current";
@@ -16,6 +17,7 @@ export default function BoardsSummary() {
   const { data: boards, error } = useSWR<BoardSummary[], ApiError>(
     "/api/v1/boards",
     fetchJson,
+    { refreshInterval: REFRESH_EVERY_MS },
   );
 
   if (error) {

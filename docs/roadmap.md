@@ -324,10 +324,10 @@ se o link de cada conversa abre no Gmail na conta certa (o endereço usado é
 
 - **Tamanho:** M
 - **Depende de:** #6, #10, #14
-- **Situação:** A fazer
+- **Situação:** Feito
 
-- [ ] Issues atribuídas, e-mails não lidos e quadros recentes na mesma tela
-- [ ] Os números se atualizam sozinhos
+- [x] Issues atribuídas, e-mails não lidos e quadros recentes na mesma tela
+- [x] Os números se atualizam sozinhos
 
 ### #16 Busca global
 

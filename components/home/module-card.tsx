@@ -14,7 +14,7 @@ export default function ModuleCard({
   return (
     <section className="flex h-full flex-col gap-3 rounded-xl border border-zinc-200 p-5 dark:border-zinc-800">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="min-w-0 font-medium">
+        <h3 className="min-w-0 font-medium">
           <Link
             href={bordModule.href}
             className="flex items-center gap-2.5 rounded-md underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
@@ -22,7 +22,7 @@ export default function ModuleCard({
             <bordModule.icon aria-hidden="true" className="size-5 shrink-0" />
             {bordModule.name}
           </Link>
-        </h2>
+        </h3>
         {bordModule.available ? null : <UnderConstructionBadge />}
       </div>
 

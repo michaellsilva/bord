@@ -15,19 +15,20 @@ enquanto ele está aberto. O Gmail funciona do mesmo jeito: as caixas de entrada
 das contas conectadas aparecem reunidas, com as não lidas primeiro, e cada
 conversa abre no Gmail.
 
-| Rota             | O que é                                                    |
-| ---------------- | ---------------------------------------------------------- |
-| `/`              | Início do painel, com um cartão por módulo                 |
-| `/boards`        | Lista de quadros                                           |
-| `/boards/[id]`   | Um quadro, com salvamento automático                       |
-| `/github`        | Issues e pull requests abertos que envolvem você           |
-| `/gmail`         | Caixas de entrada do Gmail, reunidas                       |
-| `/connections`   | Contas conectadas (GitHub e Google)                        |
-| `/status`        | Página de status, atualizada a cada 2 segundos             |
-| `/api/v1/status` | Endpoint que informa a situação do banco de dados          |
-| `/api/v1/boards` | API dos quadros e das imagens deles                        |
-| `/api/v1/github` | Issues guardadas (`/issues`) e sincronização (`/sync`)     |
-| `/api/v1/gmail`  | Conversas guardadas (`/threads`) e sincronização (`/sync`) |
+| Rota              | O que é                                                    |
+| ----------------- | ---------------------------------------------------------- |
+| `/`               | Início: os números do momento e um cartão por módulo       |
+| `/boards`         | Lista de quadros                                           |
+| `/boards/[id]`    | Um quadro, com salvamento automático                       |
+| `/github`         | Issues e pull requests abertos que envolvem você           |
+| `/gmail`          | Caixas de entrada do Gmail, reunidas                       |
+| `/connections`    | Contas conectadas (GitHub e Google)                        |
+| `/status`         | Página de status, atualizada a cada 2 segundos             |
+| `/api/v1/status`  | Endpoint que informa a situação do banco de dados          |
+| `/api/v1/boards`  | API dos quadros e das imagens deles                        |
+| `/api/v1/github`  | Issues guardadas (`/issues`) e sincronização (`/sync`)     |
+| `/api/v1/gmail`   | Conversas guardadas (`/threads`) e sincronização (`/sync`) |
+| `/api/v1/summary` | Os números do Início: issues, e-mails não lidos e quadros  |
 
 ## Requisitos
 
