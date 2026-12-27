@@ -45,8 +45,10 @@ next-env.d.ts
 # fontes do Excalidraw, copiadas no postinstall
 /public/excalidraw/
 
-# build do servidor usado pelos testes de integração
+# builds dos servidores usados pelos testes e rastros de falhas do Playwright
 /.next-test/
+/.next-e2e/
+/test-results/
 
 # arquivos enviados pelo usuário (imagens dos quadros)
 /storage/

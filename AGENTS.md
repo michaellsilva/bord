@@ -53,18 +53,32 @@ Antes de criar algo novo, siga o exemplo equivalente que já existe no código.
 
 ## Testes
 
-- Só testes de integração: banco, servidor e chamadas HTTP reais. Nada de mock
-  de banco, de `fetch` ou de dependência.
-- Um arquivo por método HTTP, espelhando a rota em `tests/integration/`, com
-  quatro níveis: método e rota, ator, cenário e caso.
-- Todo endpoint cobre o sucesso e ao menos um caminho de erro. Cheque o status
-  antes do corpo e compare o objeto de erro inteiro.
-- Os testes têm banco e servidor próprios e nunca tocam nos dados de
-  desenvolvimento. Os arquivos rodam em série porque dividem o mesmo banco.
+- Só testes de integração e E2E, com banco, servidor e chamadas reais. Nada de
+  mock de banco, de `fetch` ou de dependência: o ESLint bloqueia.
+- Todo teste executa ao menos um `expect`.
+- As suítes têm banco e servidor próprios e nunca tocam nos dados de
+  desenvolvimento. Os testes de cada uma rodam em série porque dividem o mesmo
+  banco.
 - Serviço externo nunca é chamado de verdade: o endereço vem de variável de
   ambiente e aponta para um serviço local em `tests/fakes/`.
 - Variável de ambiente nova lida pela aplicação entra também em
   `tests/environment.ts`.
+
+### Integração (`tests/integration/`)
+
+- Um arquivo por método HTTP, espelhando a rota, com quatro níveis: método e
+  rota, ator, cenário e caso.
+- Todo endpoint cobre o sucesso e ao menos um caminho de erro. Cheque o status
+  antes do corpo e compare o objeto de erro inteiro.
+
+### E2E (`tests/e2e/`)
+
+- Percorrem o fluxo do usuário em um navegador real, contra o build de produção.
+- Toda funcionalidade com tela tem o fluxo principal coberto por ao menos um
+  teste E2E.
+- Encontre os elementos pelo que o usuário percebe (papel, rótulo, texto) e
+  confira o que ele vê. Detalhes de resposta e de erro da API ficam na
+  integração.
 
 ## Dados
 

@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
-      # Mostra o resultado das três verificações, mesmo que uma falhe.
+      # Mostra o resultado de todas as verificações, mesmo que uma falhe.
       fail-fast: false
       matrix:
         include:
@@ -29,6 +29,9 @@ jobs:
             command: npm run typecheck
           - name: Integration tests
             command: npm test
+          - name: E2E tests
+            command: npm run test:e2e
+            browser: true
     env:
       # Os hooks do Git não têm uso no runner.
       HUSKY: 0
@@ -43,4 +46,15 @@ jobs:
           node-version-file: package.json
           cache: npm
       - run: npm ci
+      - name: Install the browser
+        if: matrix.browser
+        run: npx playwright install --with-deps --only-shell chromium
       - run: ${{ matrix.command }}
+      - name: Upload the traces of failed tests
+        if: failure() && matrix.browser
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore

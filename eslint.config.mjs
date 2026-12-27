@@ -1,9 +1,13 @@
 import js from "@eslint/js";
+import vitest from "@vitest/eslint-plugin";
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import prettier from "eslint-config-prettier/flat";
 import tseslint from "typescript-eslint";
+
+const NO_MOCKS =
+  "Sem mocks nos testes (AGENTS.md): use o banco e o servidor reais, e tests/fakes/ no lugar de serviços externos.";
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -37,6 +41,40 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    // Nada de mock, nem no Vitest (`vi.mock`, `vi.fn`) nem no navegador.
+    files: ["tests/**/*.ts"],
+    plugins: { vitest },
+    rules: {
+      "vitest/no-restricted-vi-methods": [
+        "error",
+        Object.fromEntries(
+          [
+            "mock",
+            "doMock",
+            "importMock",
+            "mockObject",
+            "mocked",
+            "hoisted",
+            "fn",
+            "spyOn",
+            "stubGlobal",
+            "stubEnv",
+            "useFakeTimers",
+            "setSystemTime",
+          ].map((method) => [method, NO_MOCKS]),
+        ),
+      ],
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "CallExpression[callee.property.name=/^(route|routeFromHAR|routeWebSocket)$/]",
+          message: NO_MOCKS,
+        },
+      ],
+    },
+  },
+  {
     // `up` e `down` são assíncronas no modelo do node-pg-migrate.
     files: ["infra/migrations/*.ts"],
     rules: { "@typescript-eslint/require-await": "off" },
@@ -48,6 +86,8 @@ const eslintConfig = defineConfig([
     // Default ignores of eslint-config-next:
     ".next/**",
     ".next-test/**",
+    ".next-e2e/**",
+    "test-results/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
