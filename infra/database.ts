@@ -1,4 +1,9 @@
-import { Pool, type QueryResult, type QueryResultRow } from "pg";
+import {
+  Pool,
+  type PoolClient,
+  type QueryResult,
+  type QueryResultRow,
+} from "pg";
 import { ServiceError } from "@/infra/errors";
 
 // O pool fica no `globalThis` para sobreviver ao hot reload do `next dev`,
@@ -29,21 +34,22 @@ function getPool(): Pool {
   return globalForDatabase.bordDatabasePool;
 }
 
-async function query<Row extends QueryResultRow = QueryResultRow>(
-  text: string,
-  values?: unknown[],
-): Promise<QueryResult<Row>> {
-  let client;
-
+async function connect(): Promise<PoolClient> {
   try {
-    client = await getPool().connect();
+    return await getPool().connect();
   } catch (error) {
     throw new ServiceError({
       cause: error,
       message: "Erro na conexão com o Banco de Dados.",
     });
   }
+}
 
+async function query<Row extends QueryResultRow = QueryResultRow>(
+  text: string,
+  values?: unknown[],
+): Promise<QueryResult<Row>> {
+  const client = await connect();
   let queryFailed = false;
 
   try {
@@ -57,6 +63,35 @@ async function query<Row extends QueryResultRow = QueryResultRow>(
   }
 }
 
-const database = { query };
+export type TransactionQuery = <Row extends QueryResultRow = QueryResultRow>(
+  text: string,
+  values?: unknown[],
+) => Promise<QueryResult<Row>>;
+
+/**
+ * Roda várias queries na mesma transação: ou todas valem, ou nenhuma. O
+ * `callback` recebe a função de query presa à conexão da transação.
+ */
+async function transaction<Result>(
+  callback: (query: TransactionQuery) => Promise<Result>,
+): Promise<Result> {
+  const client = await connect();
+  let failed = false;
+
+  try {
+    await client.query("BEGIN");
+    const result = await callback((text, values) => client.query(text, values));
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    failed = true;
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    client.release(failed);
+  }
+}
+
+const database = { query, transaction };
 
 export default database;

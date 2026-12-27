@@ -11,17 +11,18 @@ imagens. O plano completo, com marcos, issues e tamanhos, está em
 Os quadros já funcionam: dá para criar, desenhar e colar imagens, e tudo é salvo
 sozinho. GitHub e Gmail ainda estão em construção.
 
-| Rota             | O que é                                           |
-| ---------------- | ------------------------------------------------- |
-| `/`              | Início do painel, com um cartão por módulo        |
-| `/boards`        | Lista de quadros                                  |
-| `/boards/[id]`   | Um quadro, com salvamento automático              |
-| `/github`        | Issues do GitHub (em construção)                  |
-| `/gmail`         | Caixas de entrada do Gmail (em construção)        |
-| `/connections`   | Contas conectadas (GitHub e Google)               |
-| `/status`        | Página de status, atualizada a cada 2 segundos    |
-| `/api/v1/status` | Endpoint que informa a situação do banco de dados |
-| `/api/v1/boards` | API dos quadros e das imagens deles               |
+| Rota             | O que é                                                |
+| ---------------- | ------------------------------------------------------ |
+| `/`              | Início do painel, com um cartão por módulo             |
+| `/boards`        | Lista de quadros                                       |
+| `/boards/[id]`   | Um quadro, com salvamento automático                   |
+| `/github`        | Issues do GitHub (em construção)                       |
+| `/gmail`         | Caixas de entrada do Gmail (em construção)             |
+| `/connections`   | Contas conectadas (GitHub e Google)                    |
+| `/status`        | Página de status, atualizada a cada 2 segundos         |
+| `/api/v1/status` | Endpoint que informa a situação do banco de dados      |
+| `/api/v1/boards` | API dos quadros e das imagens deles                    |
+| `/api/v1/github` | Issues guardadas (`/issues`) e sincronização (`/sync`) |
 
 ## Requisitos
 

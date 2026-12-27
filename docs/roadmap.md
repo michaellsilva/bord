@@ -220,15 +220,15 @@ do token inválido.
 
 - **Tamanho:** M
 - **Depende de:** #8
-- **Situação:** A fazer
+- **Situação:** Feito
 
-- [ ] Issues abertas atribuídas a você, criadas por você e que mencionam você
-- [ ] Pull requests separados das issues (a API do GitHub devolve os dois
+- [x] Issues abertas atribuídas a você, criadas por você e que mencionam você
+- [x] Pull requests separados das issues (a API do GitHub devolve os dois
       juntos)
-- [ ] Cópia local em `github_issues`, para o painel abrir rápido
-- [ ] Sincronização manual e automática, respeitando paginação e limite de
-      requisições
-- [ ] Testes de integração contra um serviço local que responde como a API do
+- [x] Cópia local em `github_issues`, para o painel abrir rápido
+- [x] Sincronização sob demanda em `POST /api/v1/github/sync`, respeitando
+      paginação e limite de requisições; issue fechada sai da cópia local
+- [x] Testes de integração contra um serviço local que responde como a API do
       GitHub, apontado por variável de ambiente (sem mock dentro do código)
 
 ### #10 Página e cartão do GitHub
@@ -240,6 +240,8 @@ do token inválido.
 - [ ] Abas "Atribuídas a mim", "Criadas por mim" e "Menções"
 - [ ] Filtro por repositório e busca por título, refletidos na URL
 - [ ] Cada issue abre no GitHub
+- [ ] Sincronização automática enquanto o painel está aberto e botão para
+      sincronizar na hora
 - [ ] Cartão no Início com a contagem e as mais recentes
 
 ## M4. Gmail
