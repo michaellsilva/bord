@@ -1,0 +1,55 @@
+{
+  "name": "bord",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=24.15"
+  },
+  "scripts": {
+    "dev": "npm run services:up && next dev",
+    "build": "next build",
+    "start": "next start",
+    "services:up": "docker compose --file infra/compose.yaml up --detach --wait",
+    "services:stop": "docker compose --file infra/compose.yaml stop",
+    "services:down": "docker compose --file infra/compose.yaml down",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "npm run lint:prettier:check && npm run lint:eslint:check",
+    "lint:prettier:check": "prettier --check .",
+    "lint:prettier:fix": "prettier --write .",
+    "lint:eslint:check": "eslint . --max-warnings 0",
+    "typecheck": "next typegen && tsc --noEmit",
+    "ci": "npm run lint && npm run typecheck && npm test",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}": [
+      "prettier --write",
+      "eslint --fix --max-warnings 0 --no-warn-ignored"
+    ],
+    "!(*.{js,jsx,mjs,cjs,ts,tsx,mts,cts})": "prettier --write --ignore-unknown"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "pg": "^8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "swr": "^2.5.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "eslint-config-prettier": "^10.2.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
+    "prettier": "^3.10.3",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

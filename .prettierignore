@@ -1,0 +1,11 @@
+# O Prettier já respeita o .gitignore; aqui ficam só os arquivos versionados
+# que não devem ser reformatados.
+
+package-lock.json
+
+# Skills de terceiros instaladas com `npx skills add` (ver skills-lock.json).
+.claude/skills
+skills-lock.json
+
+# Bloco reescrito pelo `next dev` a cada execução.
+AGENTS.md
