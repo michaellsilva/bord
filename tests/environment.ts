@@ -14,6 +14,9 @@ export const DIST_DIR = ".next-test";
 export const DATABASE_URL =
   "postgres://test_user:test_password@127.0.0.1:5433/test_db";
 
+/** Pasta dos arquivos enviados durante os testes; é apagada a cada execução. */
+export const STORAGE_DIR = resolve(PROJECT_ROOT, DIST_DIR, "storage");
+
 /**
  * Ambiente do servidor Next usado nos testes. Tudo o que a aplicação lê de
  * `process.env` precisa aparecer aqui: o que faltar seria herdado do
@@ -23,4 +26,5 @@ export const SERVER_ENVIRONMENT: Record<string, string> = {
   NODE_ENV: "development",
   BORD_DIST_DIR: DIST_DIR,
   DATABASE_URL,
+  BORD_STORAGE_DIR: STORAGE_DIR,
 };

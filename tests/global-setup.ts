@@ -7,6 +7,7 @@ import {
   DIST_DIR,
   PROJECT_ROOT,
   SERVER_ENVIRONMENT,
+  STORAGE_DIR,
   WEB_SERVER_HOST,
   WEB_SERVER_PORT,
   WEB_SERVER_URL,
@@ -24,6 +25,8 @@ const PID_FILE = resolve(PROJECT_ROOT, DIST_DIR, "web-server.pid");
  */
 export default async function setup() {
   await stopLeftoverWebServer();
+
+  rmSync(STORAGE_DIR, { recursive: true, force: true });
 
   await orchestrator.startDatabase();
   await orchestrator.runPendingMigrations();

@@ -33,8 +33,12 @@ uma issue, marque os itens e mude a situação dela para `Feito` no mesmo commit
 - Erro novo vira classe em `infra/errors.ts`, estendendo `PublicError`.
 - Handlers que leem o banco começam com `await connection()`, porque o projeto
   usa Cache Components e o build tentaria prerenderizar o `GET`.
+- Entrada do cliente é validada com zod pelo `infra/validator.ts`
+  (`parseJsonBody`, `validate`), que devolve `ValidationError` (400) com a
+  mensagem em português. Id que não existe ou malformado responde
+  `NotFoundError` (404).
 
-Use `app/api/v1/status/route.ts` como referência.
+Use `app/api/v1/status/route.ts` e `app/api/v1/boards/` como referência.
 
 ## Testes
 
@@ -60,6 +64,10 @@ Use `app/api/v1/status/route.ts` como referência.
 - Toda mudança de schema é uma migration em `infra/migrations/` (TypeScript,
   `node-pg-migrate`), com `up` e `down`. Nunca altere o banco à mão.
 - A aplicação e as migrations leem a mesma `DATABASE_URL`.
+- Arquivo enviado pelo usuário não vai para o banco: passa pelo
+  `infra/storage.ts` (pasta `storage/` ou `BORD_STORAGE_DIR`) e o banco guarda
+  só o índice. O tipo do arquivo é decidido pelo conteúdo, nunca pelo que o
+  cliente declara.
 
 ## Interface
 
@@ -68,4 +76,5 @@ Use `app/api/v1/status/route.ts` como referência.
 - Siga as skills em `.claude/skills/` (boas práticas de React da Vercel e
   diretrizes de interface) ao criar ou revisar componentes.
 - Server Components por padrão; `"use client"` só no componente que precisa.
-- Busca de dados no cliente com SWR.
+- Busca de dados no cliente com SWR e `lib/api-client.ts` (`fetchJson`,
+  `sendJson`), que transforma o contrato de erro da API em `ApiError`.

@@ -124,6 +124,25 @@ async function createBoard(input: { name?: string } = {}): Promise<Board> {
   return response.json();
 }
 
+/** Um PNG válido de 1×1 pixel, para os testes de imagem. */
+const PNG_IMAGE = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+/** Envia uma imagem para um quadro pela API e devolve a resposta. */
+function uploadBoardAsset(
+  boardId: string,
+  fileId: string,
+  content: Uint8Array = PNG_IMAGE,
+): Promise<Response> {
+  return fetch(`${WEB_SERVER_URL}/api/v1/boards/${boardId}/assets/${fileId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/octet-stream" },
+    body: new Blob([new Uint8Array(content)]),
+  });
+}
+
 const orchestrator = {
   webServerUrl: WEB_SERVER_URL,
   waitForAllServices,
@@ -135,6 +154,8 @@ const orchestrator = {
   query,
   clearDatabase,
   createBoard,
+  uploadBoardAsset,
+  PNG_IMAGE,
 };
 
 export default orchestrator;

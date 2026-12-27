@@ -2,11 +2,15 @@
 
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { useCallback } from "react";
+import type { BinaryFiles } from "@excalidraw/excalidraw/types";
+import { useCallback, useState } from "react";
 import { sendJson } from "@/lib/api-client";
 import type { Board, BoardDocument } from "@/models/board";
+import { BoardAssetStore } from "./board-asset-store";
 import BoardCanvasLoader from "./board-canvas-loader";
 import { useAutosave, type AutosaveState } from "./use-autosave";
+
+type PendingSave = { document: BoardDocument; files: BinaryFiles };
 
 const SAVE_LABEL: Record<AutosaveState, string> = {
   saved: "Salvo",
@@ -16,12 +20,28 @@ const SAVE_LABEL: Record<AutosaveState, string> = {
 };
 
 export default function BoardEditor({ board }: { board: Board }) {
-  const saveDocument = useCallback(
-    (document: BoardDocument) =>
-      sendJson(`/api/v1/boards/${board.id}`, "PATCH", { document }),
-    [board.id],
+  const [assets] = useState(() => new BoardAssetStore(board.id));
+
+  // As imagens sobem antes do documento: o que foi salvo nunca aponta para
+  // uma imagem que o servidor não tem.
+  const save = useCallback(
+    async ({ document, files }: PendingSave) => {
+      await assets.uploadMissing(document, files);
+      await sendJson(`/api/v1/boards/${board.id}`, "PATCH", { document });
+    },
+    [assets, board.id],
   );
-  const autosave = useAutosave(saveDocument);
+  const autosave = useAutosave(save);
+  const { queue } = autosave;
+
+  const loadFiles = useCallback(
+    () => assets.load(board.document),
+    [assets, board.document],
+  );
+  const handleDocumentChange = useCallback(
+    (document: BoardDocument, files: BinaryFiles) => queue({ document, files }),
+    [queue],
+  );
 
   return (
     <div className="flex h-full flex-col">
@@ -65,7 +85,8 @@ export default function BoardEditor({ board }: { board: Board }) {
       <div className="min-h-0 flex-1">
         <BoardCanvasLoader
           initialDocument={board.document}
-          onDocumentChange={autosave.queue}
+          loadFiles={loadFiles}
+          onDocumentChange={handleDocumentChange}
         />
       </div>
     </div>

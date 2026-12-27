@@ -8,17 +8,19 @@ entrada do Gmail e quadros livres, no estilo do Miro, para desenhar e colar
 imagens. O plano completo, com marcos, issues e tamanhos, está em
 [docs/roadmap.md](docs/roadmap.md).
 
-Por enquanto existe a base e a navegação; os três módulos ainda estão em
-construção.
+Os quadros já funcionam: dá para criar, desenhar e colar imagens, e tudo é salvo
+sozinho. GitHub e Gmail ainda estão em construção.
 
 | Rota             | O que é                                           |
 | ---------------- | ------------------------------------------------- |
 | `/`              | Início do painel, com um cartão por módulo        |
-| `/boards`        | Quadros (em construção)                           |
+| `/boards`        | Lista de quadros                                  |
+| `/boards/[id]`   | Um quadro, com salvamento automático              |
 | `/github`        | Issues do GitHub (em construção)                  |
 | `/gmail`         | Caixas de entrada do Gmail (em construção)        |
 | `/status`        | Página de status, atualizada a cada 2 segundos    |
 | `/api/v1/status` | Endpoint que informa a situação do banco de dados |
+| `/api/v1/boards` | API dos quadros e das imagens deles               |
 
 ## Requisitos
 
@@ -91,6 +93,15 @@ Não há pipeline remoto: os hooks do Husky fazem esse papel na sua máquina.
 
 O `pre-push` precisa do Docker rodando.
 
+## Onde ficam os dados
+
+- **Banco:** no volume Docker `bord_database-data` (quadros e os índices das
+  imagens). `npm run services:down` remove os containers, mas mantém o volume.
+- **Imagens dos quadros:** na pasta `storage/`, na raiz do projeto. Para usar
+  outro lugar, defina `BORD_STORAGE_DIR` no `.env.local`.
+
+Um backup completo precisa das duas coisas.
+
 ## Estrutura
 
 ```
@@ -98,9 +109,12 @@ app/                    Páginas e rotas (App Router)
   (panel)/              Páginas que ficam dentro da navegação do painel
   api/v1/<recurso>/     Endpoints da API, sempre versionados
 components/             Componentes de interface compartilhados
+lib/                    Utilitários do navegador (chamadas à API, formatação)
 modules/registry.ts     Lista dos módulos: alimenta a navegação e o Início
 models/                 Regras de negócio, fora das rotas
-infra/                  Banco, migrations, Docker Compose, erros e controller
+infra/                  Banco, migrations, Docker Compose, erros, controller,
+                        validação e armazenamento de arquivos
+storage/                Imagens dos quadros (fora do Git; criada sob demanda)
 tests/                  Testes de integração e o orchestrator
 docs/roadmap.md         Marcos e issues do projeto
 .claude/skills/         Skills de agente da Vercel (vercel-labs/agent-skills)
@@ -129,6 +143,8 @@ Isso garante o mesmo contrato de erro em todos os endpoints:
 
 | Situação                         | Resposta                    |
 | -------------------------------- | --------------------------- |
+| Dados inválidos na requisição    | 400 `ValidationError`       |
+| Recurso que não existe           | 404 `NotFoundError`         |
 | Método que a rota não implementa | 405 `MethodNotAllowedError` |
 | Dependência externa fora do ar   | 503 `ServiceError`          |
 | Qualquer erro não previsto       | 500 `InternalServerError`   |

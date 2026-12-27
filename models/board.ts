@@ -1,6 +1,7 @@
 import * as z from "zod";
 import database from "@/infra/database";
 import { NotFoundError } from "@/infra/errors";
+import storage from "@/infra/storage";
 import validator from "@/infra/validator";
 
 /** Cena do Excalidraw. O conteúdo dos elementos é opaco para o servidor. */
@@ -118,7 +119,12 @@ async function remove(id: string): Promise<BoardSummary> {
     [parseId(id)],
   );
 
-  return toSummary(result.rows[0] ?? throwNotFound());
+  const removedBoard = toSummary(result.rows[0] ?? throwNotFound());
+
+  // As linhas das imagens saem em cascata; falta apagar os arquivos.
+  await storage.remove(["boards", removedBoard.id]);
+
+  return removedBoard;
 }
 
 /** Um id que nem é UUID não existe: responde 404 em vez de quebrar a query. */

@@ -153,14 +153,15 @@ Um quadro infinito para desenhar e colar imagens. Depende da decisão D1.
 
 - **Tamanho:** M
 - **Depende de:** #4
-- **Situação:** A fazer
+- **Situação:** Feito
 
-- [ ] Colar (Ctrl+V) e arrastar imagens para o quadro
-- [ ] Upload em `POST /api/v1/boards/[id]/assets`; arquivos em `storage/`, fora
-      do Git, com os metadados no banco
-- [ ] Limite de tamanho e tipos aceitos (PNG, JPEG, WebP e GIF), com erro claro
-- [ ] A imagem continua no quadro depois de recarregar
-- [ ] Testes de integração do upload
+- [x] Colar (Ctrl+V) e arrastar imagens para o quadro
+- [x] Upload em `PUT /api/v1/boards/[id]/assets/[fileId]`; arquivos em
+      `storage/`, fora do Git, com os metadados no banco
+- [x] Limite de 10 MB e tipos aceitos (PNG, JPEG, GIF, WebP, AVIF e SVG),
+      reconhecidos pelo conteúdo, com erro claro
+- [x] A imagem continua no quadro depois de recarregar
+- [x] Testes de integração do upload
 
 ### #6 Lista de quadros
 

@@ -47,3 +47,6 @@ next-env.d.ts
 
 # build do servidor usado pelos testes de integração
 /.next-test/
+
+# arquivos enviados pelo usuário (imagens dos quadros)
+/storage/
