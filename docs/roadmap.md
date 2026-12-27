@@ -274,13 +274,13 @@ verificação e a expiração de 7 dias, mas só aceita a conta dona do projeto.
 
 - **Tamanho:** G
 - **Depende de:** #7, #11
-- **Situação:** A fazer
+- **Situação:** Feito
 
-- [ ] Botão "Conectar conta do Google" que leva ao consentimento e volta ao bord
-- [ ] Acesso só de leitura (`gmail.readonly`)
-- [ ] Várias contas conectadas ao mesmo tempo
-- [ ] Autorização guardada no cofre e renovada sozinha
-- [ ] Conta revogada no Google aparece como "Reconectar", sem quebrar o painel
+- [x] Botão "Conectar conta do Google" que leva ao consentimento e volta ao bord
+- [x] Acesso só de leitura (`gmail.readonly`)
+- [x] Várias contas conectadas ao mesmo tempo
+- [x] Autorização guardada no cofre e renovada sozinha
+- [x] Conta revogada no Google aparece como "Reconectar", sem quebrar o painel
 
 ### #13 Buscar e guardar os e-mails
 

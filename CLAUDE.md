@@ -56,10 +56,10 @@ Use `app/api/v1/status/route.ts` e `app/api/v1/boards/` como referência.
 - Variável de ambiente nova lida pela aplicação entra também em
   `tests/environment.ts`, senão o servidor de testes herda o `.env.local`.
 - Serviço externo (GitHub, Google) nunca é chamado de verdade nos testes: o
-  endereço vem de variável de ambiente (`GITHUB_API_URL`) e aponta para um
-  serviço local em `tests/fakes/`, que sobe no `tests/global-setup.ts`. Os
-  testes configuram o que ele responde pelo orchestrator
-  (`setGitHubState`).
+  endereço vem de variável de ambiente (`GITHUB_API_URL`, `GOOGLE_*_URL`,
+  `GMAIL_API_URL`) e aponta para um serviço local em `tests/fakes/`, que sobe
+  no `tests/global-setup.ts`. Os testes configuram o que ele responde pelo
+  orchestrator (`setGitHubState`, `setGoogleState`).
 - Os arquivos rodam em série (`fileParallelism: false`) porque compartilham o
   banco de testes. Quem parar o banco com `orchestrator.stopDatabase()` religa
   no `afterAll`.

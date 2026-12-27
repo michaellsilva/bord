@@ -11,6 +11,14 @@ export const WEB_SERVER_URL = `http://${WEB_SERVER_HOST}:${WEB_SERVER_PORT}`;
 export const GITHUB_SERVER_PORT = 3101;
 export const GITHUB_SERVER_URL = `http://${WEB_SERVER_HOST}:${GITHUB_SERVER_PORT}`;
 
+/** Serviço local que responde como o Google: OAuth e Gmail (tests/fakes). */
+export const GOOGLE_SERVER_PORT = 3102;
+export const GOOGLE_SERVER_URL = `http://${WEB_SERVER_HOST}:${GOOGLE_SERVER_PORT}`;
+export const GOOGLE_CLIENT = {
+  id: "cliente-de-teste.apps.googleusercontent.com",
+  secret: "segredo-de-teste",
+};
+
 /** Pasta de build do servidor de testes (ver `distDir` em next.config.ts). */
 export const DIST_DIR = ".next-test";
 
@@ -35,4 +43,10 @@ export const SERVER_ENVIRONMENT: Record<string, string> = {
   BORD_SECRET_KEY: Buffer.alloc(32, "bord-test-key").toString("base64"),
   BORD_ALLOWED_HOSTS: "",
   GITHUB_API_URL: GITHUB_SERVER_URL,
+  GOOGLE_CLIENT_ID: GOOGLE_CLIENT.id,
+  GOOGLE_CLIENT_SECRET: GOOGLE_CLIENT.secret,
+  GOOGLE_AUTH_URL: `${GOOGLE_SERVER_URL}/o/oauth2/v2/auth`,
+  GOOGLE_TOKEN_URL: `${GOOGLE_SERVER_URL}/token`,
+  GOOGLE_REVOKE_URL: `${GOOGLE_SERVER_URL}/revoke`,
+  GMAIL_API_URL: GOOGLE_SERVER_URL,
 };

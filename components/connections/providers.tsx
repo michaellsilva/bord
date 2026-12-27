@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { ConnectionProvider } from "@/models/connection";
 import GitHubConnectForm from "./github-connect-form";
+import GoogleConnect from "./google-connect";
 
 export type ProviderInfo = {
   id: ConnectionProvider;
@@ -21,6 +22,6 @@ export const PROVIDERS: readonly ProviderInfo[] = [
     id: "google",
     name: "Google",
     description: "Caixas de entrada do Gmail, só para leitura.",
-    connect: null,
+    connect: <GoogleConnect />,
   },
 ];

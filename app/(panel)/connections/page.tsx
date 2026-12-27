@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import ConnectionManager from "@/components/connections/connection-manager";
+import GoogleConnectResult from "@/components/connections/google-connect-result";
 import PageContainer from "@/components/panel/page-container";
 
 export const metadata: Metadata = { title: "Conexões" };
@@ -15,6 +17,11 @@ export default function ConnectionsPage() {
             computador e nunca voltam para o navegador.
           </p>
         </header>
+
+        {/* O resultado da conexão com o Google chega pela URL. */}
+        <Suspense fallback={null}>
+          <GoogleConnectResult />
+        </Suspense>
 
         <ConnectionManager />
       </div>

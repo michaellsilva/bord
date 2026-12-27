@@ -6,6 +6,8 @@ import { resolve } from "node:path";
 import {
   DIST_DIR,
   GITHUB_SERVER_PORT,
+  GOOGLE_CLIENT,
+  GOOGLE_SERVER_PORT,
   PROJECT_ROOT,
   SERVER_ENVIRONMENT,
   STORAGE_DIR,
@@ -14,6 +16,7 @@ import {
   WEB_SERVER_URL,
 } from "./environment";
 import { startGitHubServer } from "./fakes/github-server";
+import { startGoogleServer } from "./fakes/google-server";
 import orchestrator from "./orchestrator";
 
 const NEXT_BIN = createRequire(import.meta.url).resolve("next/dist/bin/next");
@@ -41,11 +44,18 @@ export default async function setup() {
     GITHUB_SERVER_PORT,
   );
 
+  const googleServer = await startGoogleServer(
+    WEB_SERVER_HOST,
+    GOOGLE_SERVER_PORT,
+    GOOGLE_CLIENT,
+  );
+
   const webServer = startWebServer();
 
   async function stopEverything() {
     await webServer.stop();
     await gitHubServer.stop();
+    await googleServer.stop();
     await orchestrator.removeDatabase();
   }
 

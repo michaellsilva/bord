@@ -8,7 +8,7 @@ import ConfirmDialog from "@/components/ui/confirm-dialog";
 import { ApiError, fetchJson, sendJson } from "@/lib/api-client";
 import { formatDate, formatDateTime, formatRelativeTime } from "@/lib/format";
 import type { Connection } from "@/models/connection";
-import { CONNECTIONS_ENDPOINT } from "./endpoints";
+import { CONNECTIONS_ENDPOINT, GOOGLE_AUTHORIZE_URL } from "./endpoints";
 import { PROVIDERS } from "./providers";
 
 export default function ConnectionManager() {
@@ -97,14 +97,29 @@ export default function ConnectionManager() {
                       </span>
                       <AccountStatus account={account} />
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setToDisconnect(account)}
-                      className={buttonStyles("secondary")}
-                    >
-                      Desconectar
-                      <span className="sr-only"> {account.account_name}</span>
-                    </button>
+                    <div className="flex flex-wrap gap-2">
+                      {account.provider === "google" &&
+                      account.status === "error" ? (
+                        <a
+                          href={`${GOOGLE_AUTHORIZE_URL}?login_hint=${encodeURIComponent(account.account_name)}`}
+                          className={buttonStyles("primary")}
+                        >
+                          Reconectar
+                          <span className="sr-only">
+                            {" "}
+                            {account.account_name}
+                          </span>
+                        </a>
+                      ) : null}
+                      <button
+                        type="button"
+                        onClick={() => setToDisconnect(account)}
+                        className={buttonStyles("secondary")}
+                      >
+                        Desconectar
+                        <span className="sr-only"> {account.account_name}</span>
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>

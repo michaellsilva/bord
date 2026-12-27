@@ -8,11 +8,13 @@ import type {
   FakeGitHubRequest,
   FakeGitHubState,
 } from "./fakes/github-server";
+import type { FakeGoogleRequest, FakeGoogleState } from "./fakes/google-server";
 import type { Connection, ConnectionProvider } from "@/models/connection";
 import {
   COMPOSE_FILE,
   DATABASE_URL,
   GITHUB_SERVER_URL,
+  GOOGLE_SERVER_URL,
   PROJECT_ROOT,
   WEB_SERVER_URL,
 } from "./environment";
@@ -264,6 +266,111 @@ async function connectGitHub(token: string): Promise<Connection> {
   return response.json();
 }
 
+async function controlGoogle(
+  method: string,
+  path: string,
+  body?: unknown,
+): Promise<Response> {
+  const response = await fetch(`${GOOGLE_SERVER_URL}/__control/${path}`, {
+    method,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!response.ok) {
+    throw new Error(`Google de mentira respondeu HTTP ${response.status}`);
+  }
+  return response;
+}
+
+/** Zera o Google de mentira: contas, tokens emitidos e histórico. */
+async function setGoogleState(state: FakeGoogleState): Promise<void> {
+  await controlGoogle("PUT", "state", state);
+}
+
+/** Altera contas do Google de mentira sem invalidar os tokens já emitidos. */
+async function updateGoogleState(
+  state: Partial<FakeGoogleState>,
+): Promise<void> {
+  await controlGoogle("PATCH", "state", state);
+}
+
+/** Faz todos os tokens de acesso emitidos deixarem de valer. */
+async function expireGoogleAccessTokens(): Promise<void> {
+  await controlGoogle("POST", "expire-access-tokens");
+}
+
+async function getGoogleRequests(): Promise<FakeGoogleRequest[]> {
+  return (await controlGoogle("GET", "requests")).json();
+}
+
+async function getGoogleRevokedTokens(): Promise<string[]> {
+  return (await controlGoogle("GET", "revoked-tokens")).json();
+}
+
+/**
+ * Percorre o fluxo de conexão do Google como o navegador faria: pede a
+ * autorização ao bord, "consente" no Google de mentira e volta ao bord com o
+ * código. Devolve cada resposta, para os testes olharem o que quiserem.
+ */
+async function runGoogleAuthorization(
+  input: {
+    /** Conta que consente; `null` recusa o acesso. */
+    consentAs?: string | null;
+    loginHint?: string;
+    /** Altera a URL de volta antes de chamá-la (para simular ataques). */
+    tamperCallback?: (callbackUrl: URL) => void;
+    /** `false` volta ao bord sem o cookie da tentativa. */
+    sendCookie?: boolean;
+  } = {},
+) {
+  if (input.consentAs !== undefined) {
+    await updateGoogleState({ consentAs: input.consentAs });
+  }
+
+  const authorize = await fetch(
+    `${WEB_SERVER_URL}/api/v1/connections/google/authorize${
+      input.loginHint
+        ? `?login_hint=${encodeURIComponent(input.loginHint)}`
+        : ""
+    }`,
+    { redirect: "manual" },
+  );
+  const cookie = authorize.headers.getSetCookie()[0]?.split(";")[0] ?? "";
+  const consentUrl = new URL(authorize.headers.get("location") ?? "");
+
+  const consent = await fetch(consentUrl, { redirect: "manual" });
+  const callbackUrl = new URL(consent.headers.get("location") ?? "");
+  input.tamperCallback?.(callbackUrl);
+
+  const callback = await fetch(callbackUrl, {
+    redirect: "manual",
+    headers: input.sendCookie === false ? {} : { Cookie: cookie },
+  });
+
+  return {
+    authorize,
+    consentUrl,
+    callbackUrl,
+    callback,
+    /** Para onde o bord manda o navegador no fim (página Conexões). */
+    destination: new URL(callback.headers.get("location") ?? ""),
+  };
+}
+
+/** Conecta uma conta do Google e devolve a conexão criada. */
+async function connectGoogle(email: string): Promise<Connection> {
+  const { destination } = await runGoogleAuthorization({ consentAs: email });
+  if (destination.searchParams.get("google_connected") !== email) {
+    throw new Error(
+      `Não foi possível conectar o Google: ${destination.search}`,
+    );
+  }
+
+  const response = await fetch(`${WEB_SERVER_URL}/api/v1/connections`);
+  const connections: Connection[] = await response.json();
+
+  return connections.find(({ account_name }) => account_name === email)!;
+}
+
 /** Um PNG válido de 1×1 pixel, para os testes de imagem. */
 const PNG_IMAGE = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
@@ -302,6 +409,13 @@ const orchestrator = {
   getGitHubRequests,
   buildGitHubIssue,
   connectGitHub,
+  setGoogleState,
+  updateGoogleState,
+  expireGoogleAccessTokens,
+  getGoogleRequests,
+  getGoogleRevokedTokens,
+  runGoogleAuthorization,
+  connectGoogle,
 };
 
 export default orchestrator;

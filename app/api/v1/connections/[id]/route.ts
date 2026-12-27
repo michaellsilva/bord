@@ -1,5 +1,5 @@
 import controller from "@/infra/controller";
-import connectionModel from "@/models/connection";
+import connectedAccount from "@/models/connected-account";
 
 type Context = RouteContext<"/api/v1/connections/[id]">;
 
@@ -9,7 +9,7 @@ export const { GET, POST, PUT, PATCH, DELETE, OPTIONS } =
 async function deleteHandler(_request: Request, context: Context) {
   const { id } = await context.params;
 
-  const removedConnection = await connectionModel.remove(id);
+  const removedConnection = await connectedAccount.disconnect(id);
 
   return Response.json(removedConnection);
 }
