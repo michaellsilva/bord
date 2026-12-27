@@ -3,10 +3,16 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { Client, type QueryResult, type QueryResultRow } from "pg";
 import type { Board } from "@/models/board";
+import type {
+  FakeGitHubIssue,
+  FakeGitHubRequest,
+  FakeGitHubState,
+} from "./fakes/github-server";
 import type { Connection, ConnectionProvider } from "@/models/connection";
 import {
   COMPOSE_FILE,
   DATABASE_URL,
+  GITHUB_SERVER_URL,
   PROJECT_ROOT,
   WEB_SERVER_URL,
 } from "./environment";
@@ -184,6 +190,80 @@ function rawRequest(input: {
   });
 }
 
+/** Define o que cada token enxerga no GitHub de mentira e zera o histórico. */
+async function setGitHubState(state: FakeGitHubState): Promise<void> {
+  const response = await fetch(`${GITHUB_SERVER_URL}/__control/state`, {
+    method: "PUT",
+    body: JSON.stringify(state),
+  });
+  if (!response.ok) {
+    throw new Error(`GitHub de mentira respondeu HTTP ${response.status}`);
+  }
+}
+
+/** Requisições que o bord fez ao GitHub de mentira desde o último estado. */
+async function getGitHubRequests(): Promise<FakeGitHubRequest[]> {
+  const response = await fetch(`${GITHUB_SERVER_URL}/__control/requests`);
+  return response.json();
+}
+
+let lastGitHubIssueId = 9000;
+
+/** Monta uma issue no formato da API do GitHub. */
+function buildGitHubIssue(
+  input: {
+    repository?: string;
+    number?: number;
+    title?: string;
+    state?: string;
+    author?: string;
+    labels?: { name: string; color: string }[];
+    comments?: number;
+    createdAt?: string;
+    updatedAt?: string;
+    pullRequest?: boolean;
+    id?: number;
+  } = {},
+): FakeGitHubIssue {
+  const id = input.id ?? ++lastGitHubIssueId;
+  const repository = input.repository ?? "octo-org/painel";
+  const number = input.number ?? id - 9000;
+  const path = input.pullRequest ? "pull" : "issues";
+  const htmlUrl = `https://github.com/${repository}/${path}/${number}`;
+
+  return {
+    id,
+    number,
+    title: input.title ?? `Issue ${number}`,
+    state: input.state ?? "open",
+    html_url: htmlUrl,
+    comments: input.comments ?? 0,
+    created_at: input.createdAt ?? "2026-12-01T10:00:00Z",
+    updated_at: input.updatedAt ?? "2026-12-20T15:30:00Z",
+    user: { login: input.author ?? "octocat" },
+    assignees: [],
+    labels: input.labels ?? [],
+    repository: { full_name: repository },
+    repository_url: `https://api.github.com/repos/${repository}`,
+    ...(input.pullRequest ? { pull_request: { html_url: htmlUrl } } : {}),
+  };
+}
+
+/** Conecta uma conta do GitHub pela API do bord e devolve a conexão. */
+async function connectGitHub(token: string): Promise<Connection> {
+  const response = await fetch(`${WEB_SERVER_URL}/api/v1/connections/github`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token }),
+  });
+  if (!response.ok) {
+    throw new Error(
+      `Não foi possível conectar o GitHub: HTTP ${response.status}`,
+    );
+  }
+  return response.json();
+}
+
 /** Um PNG válido de 1×1 pixel, para os testes de imagem. */
 const PNG_IMAGE = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
@@ -218,6 +298,10 @@ const orchestrator = {
   PNG_IMAGE,
   createConnection,
   rawRequest,
+  setGitHubState,
+  getGitHubRequests,
+  buildGitHubIssue,
+  connectGitHub,
 };
 
 export default orchestrator;

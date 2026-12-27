@@ -6,11 +6,10 @@ import UnderConstructionBadge from "@/components/panel/under-construction-badge"
 import { buttonStyles } from "@/components/ui/button-styles";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
 import { ApiError, fetchJson, sendJson } from "@/lib/api-client";
-import { formatDateTime, formatRelativeTime } from "@/lib/format";
+import { formatDate, formatDateTime, formatRelativeTime } from "@/lib/format";
 import type { Connection } from "@/models/connection";
+import { CONNECTIONS_ENDPOINT } from "./endpoints";
 import { PROVIDERS } from "./providers";
-
-export const CONNECTIONS_ENDPOINT = "/api/v1/connections";
 
 export default function ConnectionManager() {
   const {
@@ -150,13 +149,41 @@ function AccountStatus({ account }: { account: Connection }) {
     );
   }
 
+  const notes = getAccountNotes(account);
+
   return (
-    <span className="text-sm text-zinc-500 dark:text-zinc-400">
-      Conectada em {formatDateTime(account.created_at)}
-      {" · "}
-      {account.last_synced_at
-        ? `sincronizada ${formatRelativeTime(account.last_synced_at)}`
-        : "ainda não sincronizada"}
-    </span>
+    <>
+      <span className="text-sm text-zinc-500 dark:text-zinc-400">
+        Conectada em {formatDateTime(account.created_at)}
+        {" · "}
+        {account.last_synced_at
+          ? `sincronizada ${formatRelativeTime(account.last_synced_at)}`
+          : "ainda não sincronizada"}
+      </span>
+      {notes.map((note) => (
+        <span key={note} className="text-sm text-amber-700 dark:text-amber-400">
+          {note}
+        </span>
+      ))}
+    </>
   );
+}
+
+/** Avisos sobre o alcance e a validade do acesso, a partir dos metadados. */
+function getAccountNotes(account: Connection): string[] {
+  const notes: string[] = [];
+  const { scopes, token_expires_at: expiresAt } = account.metadata;
+
+  if (
+    account.provider === "github" &&
+    Array.isArray(scopes) &&
+    !scopes.includes("repo")
+  ) {
+    notes.push("Token sem o escopo repo: só repositórios públicos aparecem.");
+  }
+  if (typeof expiresAt === "string") {
+    notes.push(`O token expira em ${formatDate(expiresAt)}.`);
+  }
+
+  return notes;
 }

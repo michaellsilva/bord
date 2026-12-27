@@ -7,6 +7,10 @@ export const WEB_SERVER_HOST = "127.0.0.1";
 export const WEB_SERVER_PORT = 3100;
 export const WEB_SERVER_URL = `http://${WEB_SERVER_HOST}:${WEB_SERVER_PORT}`;
 
+/** Serviço local que responde como a API do GitHub (tests/fakes). */
+export const GITHUB_SERVER_PORT = 3101;
+export const GITHUB_SERVER_URL = `http://${WEB_SERVER_HOST}:${GITHUB_SERVER_PORT}`;
+
 /** Pasta de build do servidor de testes (ver `distDir` em next.config.ts). */
 export const DIST_DIR = ".next-test";
 
@@ -30,4 +34,5 @@ export const SERVER_ENVIRONMENT: Record<string, string> = {
   // Chave fixa, só dos testes: 32 bytes em base64.
   BORD_SECRET_KEY: Buffer.alloc(32, "bord-test-key").toString("base64"),
   BORD_ALLOWED_HOSTS: "",
+  GITHUB_API_URL: GITHUB_SERVER_URL,
 };

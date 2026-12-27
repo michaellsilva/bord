@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import {
   DIST_DIR,
+  GITHUB_SERVER_PORT,
   PROJECT_ROOT,
   SERVER_ENVIRONMENT,
   STORAGE_DIR,
@@ -12,6 +13,7 @@ import {
   WEB_SERVER_PORT,
   WEB_SERVER_URL,
 } from "./environment";
+import { startGitHubServer } from "./fakes/github-server";
 import orchestrator from "./orchestrator";
 
 const NEXT_BIN = createRequire(import.meta.url).resolve("next/dist/bin/next");
@@ -19,7 +21,8 @@ const PID_FILE = resolve(PROJECT_ROOT, DIST_DIR, "web-server.pid");
 
 /**
  * Prepara um ambiente só dos testes de integração: Postgres próprio, com as
- * migrations aplicadas do zero, e um `next dev` próprio em outra porta. Nada
+ * migrations aplicadas do zero, um `next dev` próprio em outra porta e serviços
+ * locais no lugar das APIs externas. Nada
  * aqui usa o banco nem o servidor de desenvolvimento, que podem continuar
  * abertos. No final, tudo o que subiu é derrubado.
  */
@@ -31,7 +34,20 @@ export default async function setup() {
   await orchestrator.startDatabase();
   await orchestrator.runPendingMigrations();
 
+  // Serviços externos de mentira: o bord fala com eles como falaria com os
+  // de verdade, só que em outro endereço.
+  const gitHubServer = await startGitHubServer(
+    WEB_SERVER_HOST,
+    GITHUB_SERVER_PORT,
+  );
+
   const webServer = startWebServer();
+
+  async function stopEverything() {
+    await webServer.stop();
+    await gitHubServer.stop();
+    await orchestrator.removeDatabase();
+  }
 
   try {
     await Promise.race([
@@ -40,15 +56,11 @@ export default async function setup() {
     ]);
   } catch (error) {
     console.error(`\nSaída do "next dev":\n${webServer.output()}`);
-    await webServer.stop();
-    await orchestrator.removeDatabase();
+    await stopEverything();
     throw error;
   }
 
-  return async function teardown() {
-    await webServer.stop();
-    await orchestrator.removeDatabase();
-  };
+  return stopEverything;
 }
 
 function startWebServer() {

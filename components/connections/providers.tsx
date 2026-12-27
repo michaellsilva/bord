@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { ConnectionProvider } from "@/models/connection";
+import GitHubConnectForm from "./github-connect-form";
 
 export type ProviderInfo = {
   id: ConnectionProvider;
@@ -14,7 +15,7 @@ export const PROVIDERS: readonly ProviderInfo[] = [
     id: "github",
     name: "GitHub",
     description: "Issues e pull requests do seu usuário.",
-    connect: null,
+    connect: <GitHubConnectForm />,
   },
   {
     id: "google",

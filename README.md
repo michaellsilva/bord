@@ -110,6 +110,11 @@ máquina:
 
 Se a `BORD_SECRET_KEY` for perdida, basta conectar as contas de novo.
 
+## Contas conectadas
+
+- **GitHub:** cole um token de acesso pessoal em Conexões. O passo a passo está
+  em [docs/github-token.md](docs/github-token.md).
+
 ## Onde ficam os dados
 
 - **Banco:** no volume Docker `bord_database-data` (quadros e os índices das

@@ -203,14 +203,18 @@ Google.
 - **Tamanho:** P
 - **Depende de:** #7
 - **Precisa de você:** criar um token de acesso pessoal
-- **Situação:** A fazer
+- **Situação:** Feito
 
-- [ ] Informar o token na página "Conexões"; o bord valida e mostra o usuário
+- [x] Informar o token na página "Conexões"; o bord valida e mostra o usuário
       conectado
-- [ ] Token inválido ou sem permissão recebe erro claro
-- [ ] Passo a passo para criar o token com o mínimo de permissão (leitura de
-      issues). A confirmar na hora: um token clássico cobre todas as
-      organizações; o de granularidade fina vale para um dono por token
+- [x] Token inválido ou sem permissão recebe erro claro
+- [x] Passo a passo para criar o token em [github-token.md](github-token.md):
+      o clássico cobre todas as organizações, mas pede o escopo `repo`; o de
+      granularidade fina é só leitura e vale para um dono por token
+
+Falta conferir com um token de verdade: os testes usam um serviço local que
+responde como a API do GitHub. Contra o GitHub real só foi exercitado o caminho
+do token inválido.
 
 ### #9 Buscar e guardar as issues
 

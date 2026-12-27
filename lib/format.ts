@@ -36,3 +36,10 @@ export function formatRelativeTime(isoDate: string, now = Date.now()): string {
 export function formatDateTime(isoDate: string): string {
   return dateTimeFormat.format(new Date(isoDate));
 }
+
+const dateFormat = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short" });
+
+/** "27/12/2026". */
+export function formatDate(isoDate: string): string {
+  return dateFormat.format(new Date(isoDate));
+}
